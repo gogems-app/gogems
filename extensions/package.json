@@ -1,0 +1,27 @@
+{
+  "name": "gogems-extension",
+  "version": "1.0.0",
+  "gogemsBuild": 1,
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run build:chrome && npm run build:firefox && npm run build:chrome-newtab && npm run build:firefox-newtab",
+    "build:chrome": "BROWSER=chrome EXT_ROLE=main vite build && node scripts/build-manifests.mjs chrome main",
+    "build:firefox": "BROWSER=firefox EXT_ROLE=main vite build && node scripts/build-manifests.mjs firefox main",
+    "build:chrome-newtab": "BROWSER=chrome EXT_ROLE=newtab vite build && node scripts/build-manifests.mjs chrome newtab",
+    "build:firefox-newtab": "BROWSER=firefox EXT_ROLE=newtab vite build && node scripts/build-manifests.mjs firefox newtab",
+    "typecheck": "tsc --noEmit",
+    "test:delivery": "node scripts/test-sync-delivery.mjs",
+    "test:trees": "node --experimental-strip-types scripts/test-tree-verification.mjs",
+    "test:match": "node --experimental-strip-types scripts/test-tab-match.mjs",
+    "package:stores": "npm run build && node scripts/package-stores.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

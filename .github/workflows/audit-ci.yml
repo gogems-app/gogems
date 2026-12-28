@@ -1,0 +1,70 @@
+name: Privacy & Build Audit CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extensions-and-privacy:
+    name: Extension Build, Tests & Privacy Invariants
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extensions/package-lock.json
+
+      - name: Install extension dependencies
+        working-directory: extensions
+        run: npm ci
+
+      - name: TypeScript typecheck
+        working-directory: extensions
+        run: npm run typecheck
+
+      - name: Run extension unit tests
+        working-directory: extensions
+        run: |
+          npm run test:delivery
+          npm run test:trees
+          npm run test:match
+
+      - name: Build and package 6 store-compliant extension archives
+        working-directory: extensions
+        run: npm run package:stores
+
+      - name: Run automated privacy & permission invariants
+        run: node audit/check-privacy-invariants.mjs
+
+      - name: Generate and self-verify deterministic extension file manifest
+        run: |
+          node audit/verify-extension.mjs --generate extensions/release /tmp/EXTENSION_FILES_SHA256.txt
+          node audit/verify-extension.mjs --verify /tmp/EXTENSION_FILES_SHA256.txt extensions/release
+
+  native-bridge:
+    name: Native Bridge (Zero-Dependency Rust)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build gogems-bridge (zero external crates)
+        working-directory: bridge
+        run: cargo build --release --locked || cargo build --release
+
+      - name: Re-verify bridge privacy invariants
+        run: node audit/check-privacy-invariants.mjs

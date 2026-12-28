@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Official Website & Download
+    url: https://gogems.app
+    about: Download Gogems for macOS, read pricing & privacy policy
+  - name: License & Device Management Portal
+    url: https://license.gogems.app/portal
+    about: Look up devices, unbind an old Mac, or recover your order
+  - name: Security Vulnerability Disclosure (Private Email)
+    url: mailto:support@gogems.app
+    about: Report exploitable security vulnerabilities privately

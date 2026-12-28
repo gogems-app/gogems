@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a sync, search, browser extension, or macOS app issue
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please **do not** include personal license keys, API keys, or private bookmark URLs in public issues.
+  - type: input
+    id: gogems_version
+    attributes:
+      label: Gogems Version & Build
+      placeholder: e.g. 1.0.0 (build 1)
+    validations:
+      required: true
+  - type: input
+    id: macos_version
+    attributes:
+      label: macOS Version & Chip
+      placeholder: e.g. macOS 15.3 (Apple M3)
+    validations:
+      required: true
+  - type: input
+    id: browsers
+    attributes:
+      label: Affected Browser(s) & Version(s)
+      placeholder: e.g. Chrome 134, Firefox 136, Safari 18
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and reproduction steps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: false

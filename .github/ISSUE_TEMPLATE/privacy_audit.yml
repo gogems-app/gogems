@@ -1,0 +1,28 @@
+name: Privacy / Security Audit Question
+description: Ask about permissions, local IPC, network traffic, or reproducible extension builds
+labels: ["privacy-audit"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For sensitive security vulnerabilities, please email **support@gogems.app** directly instead of opening a public issue (see `SECURITY.md`).
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Audit Area
+      options:
+        - Browser extension permissions (bookmarks / tabs / topSites / nativeMessaging)
+        - Reproducible extension build / SHA-256 verification
+        - Local IPC protocol (127.0.0.1 WebSocket / Unix socket)
+        - Outbound network traffic & zero-telemetry verification
+        - Safari read-only / macOS Full Disk Access
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question or Observation
+      description: Include relevant file paths, command output, or steps if applicable.
+    validations:
+      required: true
