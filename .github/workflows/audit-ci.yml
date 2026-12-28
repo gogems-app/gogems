@@ -16,10 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -54,17 +54,17 @@ jobs:
 
   native-bridge:
     name: Native Bridge (Zero-Dependency Rust)
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Rust stable
-        uses: dtolnay/rust-toolchain@stable
+        uses: actions/checkout@v7
 
       - name: Build gogems-bridge (zero external crates)
         working-directory: bridge
-        run: cargo build --release --locked || cargo build --release
+        run: |
+          rustc --version
+          cargo --version
+          cargo build --release
 
-      - name: Re-verify bridge privacy invariants
+      - name: Verify bridge privacy invariants
         run: node audit/check-privacy-invariants.mjs
