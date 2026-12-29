@@ -139,6 +139,11 @@ function checkBuiltManifests() {
     if (t.browser === 'firefox') {
       assert.ok(perms.includes('nativeMessaging'), `${t.dir}: firefox requires nativeMessaging`);
       assert.equal(m.key, undefined, `${t.dir}: firefox manifest must not include chrome key`);
+      assert.deepEqual(
+        m.browser_specific_settings?.gecko?.data_collection_permissions?.required,
+        ['none'],
+        `${t.dir}: firefox manifest must declare data_collection_permissions.required = ["none"]`
+      );
     }
   }
 

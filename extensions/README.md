@@ -45,6 +45,14 @@ BUILD_NUMBER=1 npm run package:stores
 - `gogems-newtab-firefox-v<ver>.zip` — Firefox AMO (`gogems-newtab@gogems.app`)
 - `SHA256SUMS.txt` — Archive checksums
 
+### Official Store Identities
+
+| Store | Main (`Gogems Bookmark Sync`) | New Tab (`Gogems New Tab`) |
+|---|---|---|
+| **Chrome Web Store** | [`madjgeajejfbdbdmdpggildckhabbfka`](https://chromewebstore.google.com/detail/madjgeajejfbdbdmdpggildckhabbfka) | [`djhpnofbafbgekkpnjpglodmdlhhchjn`](https://chromewebstore.google.com/detail/djhpnofbafbgekkpnjpglodmdlhhchjn) |
+| **Microsoft Edge Add-ons** | [`fikkgapeonliilgldedkfhgnldaagkmg`](https://microsoftedge.microsoft.com/addons/detail/fikkgapeonliilgldedkfhgnldaagkmg) | [`ogcmffekhgdfpfnlpljmodlemhcigpjf`](https://microsoftedge.microsoft.com/addons/detail/ogcmffekhgdfpfnlpljmodlemhcigpjf) |
+| **Firefox AMO** | [`gogems-main@gogems.app`](https://addons.mozilla.org/firefox/addon/gogems-bookmark-sync/) | [`gogems-newtab@gogems.app`](https://addons.mozilla.org/firefox/addon/gogems-new-tab/) |
+
 ## Note on `OFFLINE_CHROMIUM_KEYS`
 
 `scripts/build-manifests.mjs` contains two **public** RSA-2048 keys (`OFFLINE_CHROMIUM_KEYS`) solely to give unpacked offline Chromium builds deterministic extension IDs (`fdggeipfnhjjnalpmpfjfnejojjfjckn` and `lifnoadecklgbonpmmonmofdnemofjlj`). No private key exists in this repository, and `scripts/package-stores.mjs` automatically strips the `key` field when creating Chrome Web Store and Microsoft Edge Add-ons archives.
