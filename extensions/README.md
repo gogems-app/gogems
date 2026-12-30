@@ -47,11 +47,11 @@ BUILD_NUMBER=1 npm run package:stores
 
 ### Official Store Identities
 
-| Store | Main (`Gogems Bookmark Sync`) | New Tab (`Gogems New Tab`) |
-|---|---|---|
-| **Chrome Web Store** | [`madjgeajejfbdbdmdpggildckhabbfka`](https://chromewebstore.google.com/detail/madjgeajejfbdbdmdpggildckhabbfka) | [`djhpnofbafbgekkpnjpglodmdlhhchjn`](https://chromewebstore.google.com/detail/djhpnofbafbgekkpnjpglodmdlhhchjn) |
-| **Microsoft Edge Add-ons** | [`fikkgapeonliilgldedkfhgnldaagkmg`](https://microsoftedge.microsoft.com/addons/detail/fikkgapeonliilgldedkfhgnldaagkmg) | [`ogcmffekhgdfpfnlpljmodlemhcigpjf`](https://microsoftedge.microsoft.com/addons/detail/ogcmffekhgdfpfnlpljmodlemhcigpjf) |
-| **Firefox AMO** | [`gogems-main@gogems.app`](https://addons.mozilla.org/firefox/addon/gogems-bookmark-sync/) | [`gogems-newtab@gogems.app`](https://addons.mozilla.org/firefox/addon/gogems-new-tab/) |
+| Store | Status | Main (`Gogems Bookmark Sync`) | New Tab (`Gogems New Tab`) |
+|---|---|---|---|
+| **Chrome Web Store** | **Live** | [`madjgeajejfbdbdmdpggildckhabbfka`](https://chromewebstore.google.com/detail/gogems-bookmark-sync/madjgeajejfbdbdmdpggildckhabbfka) | [`djhpnofbafbgekkpnjpglodmdlhhchjn`](https://chromewebstore.google.com/detail/gogems-new-tab/djhpnofbafbgekkpnjpglodmdlhhchjn) |
+| **Microsoft Edge Add-ons** | **Live** | [`fikkgapeonliilgldedkfhgnldaagkmg`](https://microsoftedge.microsoft.com/addons/detail/fikkgapeonliilgldedkfhgnldaagkmg) | [`ogcmffekhgdfpfnlpljmodlemhcigpjf`](https://microsoftedge.microsoft.com/addons/detail/ogcmffekhgdfpfnlpljmodlemhcigpjf) |
+| **Firefox AMO** | In Review | [`gogems-main@gogems.app`](https://addons.mozilla.org/firefox/addon/gogems-bookmark-sync/) | [`gogems-newtab@gogems.app`](https://addons.mozilla.org/firefox/addon/gogems-new-tab/) |
 
 ## Note on `OFFLINE_CHROMIUM_KEYS`
 

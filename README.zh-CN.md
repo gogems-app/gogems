@@ -86,13 +86,13 @@ spctl -a -vv /Applications/Gogems.app
 
 ### 官方浏览器扩展商店
 
-> 6 款扩展均已提交至三家官方商店审核，过审后以下直达链接自动生效。
+> Chrome 与 Edge 共 4 款官方扩展均已**过审上架**；Firefox AMO 2 款扩展目前处于**审核中**。
 
-| 商店 | Gogems 收藏同步（主扩展） | Gogems 新标签页（可选） |
-|---|---|---|
-| **Chrome Web Store** *（Chrome、Brave、Opera、Tabbit、夸克、Ego Lite）* | [前往 Chrome 商店安装](https://chromewebstore.google.com/detail/madjgeajejfbdbdmdpggildckhabbfka)（`madjgeajejfbdbdmdpggildckhabbfka`） | [安装新标签页](https://chromewebstore.google.com/detail/djhpnofbafbgekkpnjpglodmdlhhchjn)（`djhpnofbafbgekkpnjpglodmdlhhchjn`） |
-| **Microsoft Edge Add-ons** *（Edge，国内直连）* | [前往 Edge 加载项安装](https://microsoftedge.microsoft.com/addons/detail/fikkgapeonliilgldedkfhgnldaagkmg)（`fikkgapeonliilgldedkfhgnldaagkmg`） | [安装新标签页](https://microsoftedge.microsoft.com/addons/detail/ogcmffekhgdfpfnlpljmodlemhcigpjf)（`ogcmffekhgdfpfnlpljmodlemhcigpjf`） |
-| **Firefox AMO** *（Firefox、Zen）* | [前往 Firefox 附加组件安装](https://addons.mozilla.org/firefox/addon/gogems-bookmark-sync/)（`gogems-main@gogems.app`） | [安装新标签页](https://addons.mozilla.org/firefox/addon/gogems-new-tab/)（`gogems-newtab@gogems.app`） |
+| 商店 | 状态 | Gogems 收藏同步（主扩展） | Gogems 新标签页（可选） |
+|---|---|---|---|
+| **Chrome Web Store** *（Chrome、Brave、Opera、Tabbit、夸克、Ego Lite）* | **已上架** | [前往 Chrome 商店安装](https://chromewebstore.google.com/detail/gogems-bookmark-sync/madjgeajejfbdbdmdpggildckhabbfka)（`madjgeajejfbdbdmdpggildckhabbfka`） | [安装新标签页](https://chromewebstore.google.com/detail/gogems-new-tab/djhpnofbafbgekkpnjpglodmdlhhchjn)（`djhpnofbafbgekkpnjpglodmdlhhchjn`） |
+| **Microsoft Edge Add-ons** *（Edge，国内直连）* | **已上架** | [前往 Edge 加载项安装](https://microsoftedge.microsoft.com/addons/detail/fikkgapeonliilgldedkfhgnldaagkmg)（`fikkgapeonliilgldedkfhgnldaagkmg`） | [安装新标签页](https://microsoftedge.microsoft.com/addons/detail/ogcmffekhgdfpfnlpljmodlemhcigpjf)（`ogcmffekhgdfpfnlpljmodlemhcigpjf`） |
+| **Firefox AMO** *（Firefox、Zen）* | 审核中 | [Firefox 附加组件](https://addons.mozilla.org/firefox/addon/gogems-bookmark-sync/)（`gogems-main@gogems.app`） | [新标签页](https://addons.mozilla.org/firefox/addon/gogems-new-tab/)（`gogems-newtab@gogems.app`） |
 
 ---
 

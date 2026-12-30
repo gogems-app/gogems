@@ -86,13 +86,13 @@ spctl -a -vv /Applications/Gogems.app
 
 ### Official Browser Extensions
 
-> Submitted to all 3 stores (direct store pages become publicly accessible as each store completes review).
+> Chrome Web Store (2) and Microsoft Edge Add-ons (2) are **live**; Firefox AMO (2) is currently **in review**.
 
-| Store | Gogems Bookmark Sync (Main) | Gogems New Tab (Optional) |
-|---|---|---|
-| **Chrome Web Store** *(Chrome, Brave, Opera, Tabbit, Quark, Ego Lite)* | [Install from Chrome Web Store](https://chromewebstore.google.com/detail/madjgeajejfbdbdmdpggildckhabbfka) (`madjgeajejfbdbdmdpggildckhabbfka`) | [Install New Tab](https://chromewebstore.google.com/detail/djhpnofbafbgekkpnjpglodmdlhhchjn) (`djhpnofbafbgekkpnjpglodmdlhhchjn`) |
-| **Microsoft Edge Add-ons** *(Edge)* | [Install from Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/fikkgapeonliilgldedkfhgnldaagkmg) (`fikkgapeonliilgldedkfhgnldaagkmg`) | [Install New Tab](https://microsoftedge.microsoft.com/addons/detail/ogcmffekhgdfpfnlpljmodlemhcigpjf) (`ogcmffekhgdfpfnlpljmodlemhcigpjf`) |
-| **Firefox AMO** *(Firefox, Zen)* | [Install from Firefox Add-ons](https://addons.mozilla.org/firefox/addon/gogems-bookmark-sync/) (`gogems-main@gogems.app`) | [Install New Tab](https://addons.mozilla.org/firefox/addon/gogems-new-tab/) (`gogems-newtab@gogems.app`) |
+| Store | Status | Gogems Bookmark Sync (Main) | Gogems New Tab (Optional) |
+|---|---|---|---|
+| **Chrome Web Store** *(Chrome, Brave, Opera, Tabbit, Quark, Ego Lite)* | **Live** | [Install from Chrome Web Store](https://chromewebstore.google.com/detail/gogems-bookmark-sync/madjgeajejfbdbdmdpggildckhabbfka) (`madjgeajejfbdbdmdpggildckhabbfka`) | [Install New Tab](https://chromewebstore.google.com/detail/gogems-new-tab/djhpnofbafbgekkpnjpglodmdlhhchjn) (`djhpnofbafbgekkpnjpglodmdlhhchjn`) |
+| **Microsoft Edge Add-ons** *(Edge)* | **Live** | [Install from Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/fikkgapeonliilgldedkfhgnldaagkmg) (`fikkgapeonliilgldedkfhgnldaagkmg`) | [Install New Tab](https://microsoftedge.microsoft.com/addons/detail/ogcmffekhgdfpfnlpljmodlemhcigpjf) (`ogcmffekhgdfpfnlpljmodlemhcigpjf`) |
+| **Firefox AMO** *(Firefox, Zen)* | In Review | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/gogems-bookmark-sync/) (`gogems-main@gogems.app`) | [New Tab](https://addons.mozilla.org/firefox/addon/gogems-new-tab/) (`gogems-newtab@gogems.app`) |
 
 ---
 
