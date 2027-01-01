@@ -1,7 +1,7 @@
 {
   "name": "gogems-extension",
   "version": "1.0.0",
-  "gogemsBuild": 16,
+  "gogemsBuild": 21,
   "private": true,
   "type": "module",
   "scripts": {

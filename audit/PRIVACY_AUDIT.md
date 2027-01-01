@@ -44,7 +44,7 @@ node audit/verify-extension.mjs --verify path/to/EXTENSION_FILES_SHA256.txt
 Or directly compare a locally built `.zip` against an archive extracted from a browser store:
 
 ```bash
-node audit/verify-extension.mjs --compare extensions/release/gogems-main-firefox-v1.0.0.16.zip /path/to/store-downloaded.xpi
+node audit/verify-extension.mjs --compare extensions/release/gogems-main-firefox-v1.0.0.21.zip /path/to/store-downloaded.xpi
 ```
 
 ### 1.3 Transparent Note on UI-Only `isProUnlocked` / `paused_by_plan` Fields

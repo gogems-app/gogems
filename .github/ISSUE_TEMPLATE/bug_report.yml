@@ -10,7 +10,7 @@ body:
     id: gogems_version
     attributes:
       label: Gogems Version & Build
-      placeholder: e.g. 1.0.0 (build 16)
+      placeholder: e.g. 1.0.0 (build 21)
     validations:
       required: true
   - type: input

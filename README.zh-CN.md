@@ -74,7 +74,7 @@ brew install --cask gogems
 
 ### 方式二：官网直链或 GitHub Releases
 
-- **Universal DMG 直链下载（v1.0.0 · Cloudflare R2 全球加速）**：[Gogems-1.0.0-universal.dmg](https://dl.gogems.app/releases/1.0.0/16/Gogems-1.0.0-universal.dmg)
+- **Universal DMG 直链下载（v1.0.0 build 21 · Cloudflare R2 全球加速）**：[Gogems-1.0.0-universal.dmg](https://dl.gogems.app/releases/1.0.0/21/Gogems-1.0.0-universal.dmg)
 - **官方网站**：[https://gogems.app](https://gogems.app)
 - **GitHub Releases（公证 DMG + 6 份商店扩展包 + `SHA256SUMS.txt` + `EXTENSION_FILES_SHA256.txt`）**：[Releases](https://github.com/gogems-app/gogems/releases)
 

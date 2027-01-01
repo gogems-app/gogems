@@ -74,7 +74,7 @@ brew install --cask gogems
 
 ### Option 2: Direct Download / GitHub Releases
 
-- **Direct Universal DMG (v1.0.0 · Cloudflare R2 CDN)**: [Gogems-1.0.0-universal.dmg](https://dl.gogems.app/releases/1.0.0/16/Gogems-1.0.0-universal.dmg)
+- **Direct Universal DMG (v1.0.0 build 21 · Cloudflare R2 CDN)**: [Gogems-1.0.0-universal.dmg](https://dl.gogems.app/releases/1.0.0/21/Gogems-1.0.0-universal.dmg)
 - **Official Website**: [https://gogems.app](https://gogems.app)
 - **GitHub Releases (DMG + 6 Store Extension ZIPs + `SHA256SUMS.txt` + `EXTENSION_FILES_SHA256.txt`)**: [Releases](https://github.com/gogems-app/gogems/releases)
 
