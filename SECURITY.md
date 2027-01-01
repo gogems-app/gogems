@@ -7,7 +7,7 @@ Gogems is built on a **local-first, zero-account, zero-cloud, zero-telemetry** a
 To allow full independent verification of every component that runs inside your browsers or bridges browser processes to the local desktop app, we publish:
 
 - **`extensions/`** — Complete source code for the official Chrome / Edge / Firefox main bookmark-sync extension and standalone New Tab extension.
-- **`bridge/`** — Complete 117-line, zero-dependency Rust source code for `gogems-bridge`, the Native Messaging helper used by Firefox and Zen Browser.
+- **`bridge/`** — Complete, minimal zero-dependency Rust source code for `gogems-bridge`, the Native Messaging helper used by Firefox and Zen Browser.
 - **`audit/`** — Complete local IPC protocol specification, full outbound network manifest, automated privacy invariant checks, and reproducible extension verification scripts.
 
 The macOS desktop core (`Gogems.app`) is closed-source and signed/notarized with Apple Developer ID. You can independently verify its runtime behavior (loopback-only listener, zero telemetry, offline license verification, code signature) by following [`audit/PRIVACY_AUDIT.md`](./audit/PRIVACY_AUDIT.md).

@@ -84,8 +84,10 @@ const browserTabsPromptHint = computed(() =>
 );
 
 // FR-23 收藏当前页状态
+const stateLoaded = ref(false);
 const activeTabTitle = ref('');
 const activeTabUrl = ref('');
+const activeTabIsIncognito = ref(false);
 const existingBookmarkId = ref<string | null>(null);
 const selectedFolderId = ref<string>('');
 const folderNodes = ref<FolderTreeNode[]>([]);
@@ -159,15 +161,25 @@ const effectiveTargetSupportsIncognito = computed(() => {
   return kind !== 'safari' && kind !== 'doubao';
 });
 
+const parentFolderEffectiveIncognito = computed(() => {
+  if (typeof bookmarkPrefs.value?.folder_effective_incognito === 'boolean') {
+    return bookmarkPrefs.value.folder_effective_incognito;
+  }
+  if (existingBookmarkId.value) {
+    return Boolean(bookmarkPrefs.value?.inherited_incognito);
+  }
+  return Boolean(bookmarkPrefs.value?.effective_incognito);
+});
+
 const effectiveIncognitoOn = computed(() => {
   if (!isPro.value) return false;
   if (incognitoChoice.value === 'always') return true;
   if (incognitoChoice.value === 'normal') return false;
-  return Boolean(bookmarkPrefs.value?.effective_incognito);
+  return parentFolderEffectiveIncognito.value;
 });
 
 const incognitoIsInherited = computed(
-  () => isPro.value && incognitoChoice.value === 'inherit' && Boolean(bookmarkPrefs.value?.effective_incognito)
+  () => isPro.value && incognitoChoice.value === 'inherit' && parentFolderEffectiveIncognito.value
 );
 
 const prefsSummaryOpener = computed(() => {
@@ -246,15 +258,21 @@ function toggleBookmarkIncognito() {
     return;
   }
   userEditedIncognito.value = true;
-  const parentWouldBeIncog = Boolean(
-    existingBookmarkId.value
-      ? (bookmarkPrefs.value?.inherited_incognito || (bookmarkPrefs.value?.incognito_mode === 'normal' && bookmarkPrefs.value?.effective_incognito === false))
-      : bookmarkPrefs.value?.effective_incognito
-  );
+  const parentWouldBeIncog = parentFolderEffectiveIncognito.value;
   if (effectiveIncognitoOn.value) {
     incognitoChoice.value = parentWouldBeIncog ? 'normal' : 'inherit';
   } else {
     incognitoChoice.value = parentWouldBeIncog ? 'inherit' : 'always';
+  }
+}
+
+function isSafeWebUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
   }
 }
 
@@ -382,11 +400,15 @@ function onRuntimeMessage(msg: any) {
 }
 
 async function refresh() {
-  const res = await extApi.runtime.sendMessage({ type: 'get_ui_state' });
-  if (res) {
-    state.value = res;
-    applyExtLanguage(res.language);
-    void probeOpenTopSites();
+  try {
+    const res = await extApi.runtime.sendMessage({ type: 'get_ui_state' });
+    if (res) {
+      state.value = res;
+      applyExtLanguage(res.language);
+      void probeOpenTopSites();
+    }
+  } finally {
+    stateLoaded.value = true;
   }
 }
 
@@ -409,8 +431,9 @@ async function loadFoldersTree(): Promise<string> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function collectFolders(nodes: any[], depth: number, parentId: string | null, parentPath: string, ancestors: string[]) {
     for (const n of nodes ?? []) {
+      if (n.type === 'separator' || n.unmodifiable === 'managed' || n.folderType === 'managed') continue;
       if (roots.ignoredRootIds.has(n.id)) continue;
-      if (!n.url) {
+      if (!n.url && n.type !== 'bookmark') {
         const id = String(n.id);
         let rootKind: 'bar' | 'other' | 'menu' | null = null;
         if (depth === 0) {
@@ -427,7 +450,10 @@ async function loadFoldersTree(): Promise<string> {
         const title = rootKind !== null ? defaultRootTitle : String(n.title || defaultRootTitle);
         const compactPath = parentPath ? `${parentPath} › ${title}` : title;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const childFolders = (n.children ?? []).filter((c: any) => !c.url && !roots.ignoredRootIds.has(c.id));
+        const childFolders = (n.children ?? []).filter(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (c: any) => !c.url && c.type !== 'bookmark' && c.type !== 'separator' && c.unmodifiable !== 'managed' && c.folderType !== 'managed' && !roots.ignoredRootIds.has(c.id)
+        );
         const bookmarkCount = countBookmarksRecursive(n);
 
         // 书签菜单为空且非当前选中时按需隐藏（与桌面端一致）
@@ -472,14 +498,20 @@ async function loadCurrentTabAndFolders() {
 
     const tabs = await extApi.tabs.query({ active: true, currentWindow: true });
     const tab = tabs?.[0];
+    activeTabIsIncognito.value = Boolean(tab?.incognito);
     if (tab?.url) {
       activeTabUrl.value = String(tab.url);
       activeTabTitle.value = String(tab.title || tab.url);
 
-      // 检查当前页是否已收藏（FR-23）
+      // 检查当前页是否已收藏（FR-23），排除托管目录及 Opera 回收站等非同步根目录
+      const validFolderIds = new Set(folderNodes.value.map((f) => f.id));
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const found: any[] = await extApi.bookmarks.search({ url: activeTabUrl.value });
-      if (found?.length > 0) {
+      const rawFound: any[] = await extApi.bookmarks.search({ url: activeTabUrl.value });
+      const found = (rawFound ?? []).filter(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (n: any) => n.unmodifiable !== 'managed' && n.parentId && validFolderIds.has(String(n.parentId))
+      );
+      if (found.length > 0) {
         existingBookmarkId.value = String(found[0].id);
         activeTabTitle.value = String(found[0].title || activeTabTitle.value);
         if (found[0].parentId) selectedFolderId.value = String(found[0].parentId);
@@ -487,8 +519,9 @@ async function loadCurrentTabAndFolders() {
         existingBookmarkId.value = null;
       }
 
-      if (canSaveCurrentPage.value && !existingBookmarkId.value) {
-        // Saving is independent of the optional desktop AI response.
+      // P0-03：隐私/无痕窗口不自动将未收藏页面发往桌面端做文件夹推荐
+      if (canSaveCurrentPage.value && !existingBookmarkId.value && !activeTabIsIncognito.value) {
+        // Saving is independent of the optional desktop response.
         const url = activeTabUrl.value;
         void Promise.resolve(extApi.runtime.sendMessage({
           type: 'popup_suggest_folders', url, title: activeTabTitle.value,
@@ -626,6 +659,10 @@ async function openSearchItemInBrowser(
   opts: { alt?: boolean; shift?: boolean } = {}
 ) {
   if (!item.url) return;
+  if (!isSafeWebUrl(item.url)) {
+    searchError.value = t('不支持打开此链接协议');
+    return;
+  }
   const wantIncog = chooserIncognito.value || Boolean(opts.shift);
   if (!isPro.value && browser.paused_by_plan) {
     openUpgrade('opener');
@@ -635,10 +672,17 @@ async function openSearchItemInBrowser(
     searchError.value = tf('{0} 不支持由外部启动无痕窗口', browser.display_name);
     return;
   }
-  await openInTargetBrowser(item, Boolean(opts.alt), wantIncog, browser.id, wantIncog);
+  const incogOverride: boolean | null = wantIncog ? true : (item.incognito_paused ? null : false);
+  await openInTargetBrowser(item, Boolean(opts.alt), wantIncog, browser.id, incogOverride, true);
 }
 
 async function openUrlInCurrentBrowser(url: string, forceNewTab = false, incognito = false) {
+  if (!isSafeWebUrl(url)) {
+    searchError.value = t('不支持打开此链接协议');
+    saveFailed.value = true;
+    saveBanner.value = t('不支持打开此链接协议');
+    return;
+  }
   const res = await extApi.runtime.sendMessage({
     type: 'popup_open_local',
     url,
@@ -646,8 +690,13 @@ async function openUrlInCurrentBrowser(url: string, forceNewTab = false, incogni
     incognito,
     via: 'popup',
   });
-  if (incognito && !res?.ok) {
-    searchError.value = t('离线状态下无法在当前浏览器直接打开无痕窗口，请启动 Gogems 桌面端后重试');
+  if (!res?.ok) {
+    const errText = incognito
+      ? t('离线状态下无法在当前浏览器直接打开无痕窗口，请启动 Gogems 桌面端后重试')
+      : t('无法在目标浏览器打开，请重试');
+    searchError.value = errText;
+    saveFailed.value = true;
+    saveBanner.value = errText;
     return;
   }
   window.close();
@@ -658,6 +707,10 @@ async function openSearchItem(
   opts: { metaOrCtrl?: boolean; alt?: boolean; shift?: boolean; incognitoOverride?: boolean | null } = {}
 ) {
   if (!item.url) return;
+  if (!isSafeWebUrl(item.url)) {
+    searchError.value = t('不支持打开此链接协议');
+    return;
+  }
   const metaOrCtrl = Boolean(opts.metaOrCtrl);
   const alt = Boolean(opts.alt);
   const shift = Boolean(opts.shift);
@@ -666,11 +719,15 @@ async function openSearchItem(
 
   if (state.value.connectionState === 'online') {
     if (incogOverride === true || wantsRuleFlow || (metaOrCtrl && hasCrossBrowserTarget(item))) {
+      // P0-01：非用户显式选端时绝不伪造 bypass_paused_guard；处于 incognito_paused 且未按无痕时传 null 让桌面端弹出隐私安全确认
+      const currentEndpointAllowed = !state.value.pausedByPlan ? (state.value.endpointId ?? null) : null;
       const targetEndpointId =
-        metaOrCtrl || (wantsRuleFlow && incogOverride !== false)
-          ? (item.effective_endpoint_id ?? null)
-          : (state.value.endpointId ?? null);
-      await openInTargetBrowser(item, alt, incogOverride === true, targetEndpointId, incogOverride);
+        item.incognito_paused && incogOverride !== true
+          ? null
+          : metaOrCtrl || (wantsRuleFlow && incogOverride !== false)
+            ? (item.effective_endpoint_id ?? null)
+            : currentEndpointAllowed;
+      await openInTargetBrowser(item, alt, incogOverride === true, targetEndpointId, incogOverride, false);
       return;
     }
     await openUrlInCurrentBrowser(item.url, alt, false);
@@ -690,6 +747,11 @@ async function openSearchItem(
 }
 
 async function openTopSiteItem(site: CachedTopSite, opts: { alt?: boolean; shift?: boolean } = {}) {
+  if (!isSafeWebUrl(site.url)) {
+    saveFailed.value = true;
+    saveBanner.value = t('不支持打开此链接协议');
+    return;
+  }
   const alt = Boolean(opts.alt);
   const shift = Boolean(opts.shift);
   const wantsRuleFlow = Boolean(site.effective_incognito || site.incognito_paused);
@@ -697,16 +759,22 @@ async function openTopSiteItem(site: CachedTopSite, opts: { alt?: boolean; shift
 
   if (state.value.connectionState === 'online' && (wantsRuleFlow || shift)) {
     try {
+      const currentEndpointAllowed = !state.value.pausedByPlan ? (state.value.endpointId ?? null) : null;
+      const targetEndpointId =
+        site.incognito_paused && !shift
+          ? null
+          : wantsRuleFlow && incogOverride !== false
+            ? (site.effective_endpoint_id ?? null)
+            : currentEndpointAllowed;
       const res = await extApi.runtime.sendMessage({
         type: 'popup_open_in_target',
         url: site.url,
-        target_endpoint_id:
-          wantsRuleFlow && incogOverride !== false
-            ? (site.effective_endpoint_id ?? null)
-            : (state.value.endpointId ?? null),
+        target_endpoint_id: targetEndpointId,
+        user_explicit_target: false,
         force_new_tab: alt,
         incognito: shift,
         incognito_override: incogOverride,
+        bypass_paused_guard: shift,
         via: 'popup',
       });
       if (res?.ok || res?.incognito_guard) {
@@ -751,20 +819,10 @@ const selectedSearchItemHasCrossTarget = computed(() => {
 
 function targetBrowserLabel(item: PopupSearchItem): string {
   if (item.effective_browser_name) return item.effective_browser_name;
-  const kind = (item.effective_browser_kind || '').toLowerCase();
-  const map: Record<string, string> = {
-    chrome: 'Chrome',
-    edge: 'Edge',
-    firefox: 'Firefox',
-    safari: 'Safari',
-    brave: 'Brave',
-    opera: 'Opera',
-    tabbit: 'Tabbit',
-    quark: currentLang.value.startsWith('zh') ? '夸克' : 'Quark',
-    ego_lite: 'Ego Lite',
-    zen: 'Zen',
-  };
-  return map[kind] || item.effective_browser_kind || t('目标浏览器');
+  if (item.effective_browser_kind) {
+    return formatBrowserDisplayName(item.effective_browser_kind, item.effective_browser_kind, currentLang.value);
+  }
+  return t('目标浏览器');
 }
 
 async function openInTargetBrowser(
@@ -772,26 +830,35 @@ async function openInTargetBrowser(
   forceNewTab = false,
   incognito = false,
   explicitTargetEndpointId?: string | null,
-  incognitoOverride?: boolean | null
+  incognitoOverride?: boolean | null,
+  userExplicitTarget = false
 ) {
   if (!item.url) return;
+  if (!isSafeWebUrl(item.url)) {
+    searchError.value = t('不支持打开此链接协议');
+    return;
+  }
   try {
+    const resolvedTarget =
+      explicitTargetEndpointId !== undefined
+        ? explicitTargetEndpointId
+        : (item.incognito_paused && !incognito ? null : (item.effective_endpoint_id ?? null));
     const res = await extApi.runtime.sendMessage({
       type: 'popup_open_in_target',
       url: item.url,
       bookmark_gid: item.gid,
-      target_endpoint_id:
-        explicitTargetEndpointId !== undefined
-          ? explicitTargetEndpointId
-          : (item.effective_endpoint_id ?? null),
+      target_endpoint_id: resolvedTarget,
+      user_explicit_target: userExplicitTarget,
       force_new_tab: forceNewTab,
       incognito,
       incognito_override: incognitoOverride !== undefined ? incognitoOverride : null,
-      bypass_paused_guard: Boolean(explicitTargetEndpointId) || incognito,
+      bypass_paused_guard: Boolean(incognito),
       via: 'popup',
     });
     if (res?.ok || res?.incognito_guard) {
       window.close();
+    } else if (res?.error === 'pro_required') {
+      openUpgrade('opener');
     } else {
       searchError.value = res?.error === 'timeout'
         ? t('打开结果尚未确认，请检查目标浏览器')
@@ -1026,6 +1093,12 @@ async function reconnect() {
   if (res) state.value = res;
 }
 
+async function repairPairing() {
+  await extApi.runtime.sendMessage({ type: 'unpair' });
+  const res = await extApi.runtime.sendMessage({ type: 'start_pairing' });
+  if (res) state.value = res;
+}
+
 function openDesktopApp(route: 'open' | 'pair-pending' = 'open') {
   window.open(`gogems://${route}`, '_blank');
 }
@@ -1050,10 +1123,14 @@ function handleKeydown(e: KeyboardEvent) {
     : e.key >= '1' && e.key <= '8'
       ? Number(e.key)
       : 0;
-  if (!isSearching.value && digitNum >= 1 && digitNum <= 8) {
-    const activeEl = document.activeElement;
+  if (state.value.paired && !isSearching.value && digitNum >= 1 && digitNum <= 8) {
+    const activeEl = document.activeElement as HTMLElement | null;
     const inTextInput = Boolean(
-      activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')
+      activeEl &&
+        (activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable)
     );
     const hasTopSiteMod = e.ctrlKey || e.metaKey;
     if (hasTopSiteMod || !inTextInput) {
@@ -1190,10 +1267,35 @@ function formatTime(ts: number | null): string {
 onMounted(() => {
   extApi.runtime.onMessage.addListener(onRuntimeMessage);
   window.addEventListener('keydown', handleKeydown);
-  void extApi.storage.local.get(['gogems_language', 'gogems_tabs_prompt_dismissed']).then((d: Record<string, unknown>) => {
-    if (typeof d?.gogems_language === 'string' && d.gogems_language) applyExtLanguage(d.gogems_language);
-    if (d?.gogems_tabs_prompt_dismissed === true) tabsPromptDismissed.value = true;
-  }).catch(() => {});
+  // 首屏并行直读 storage.local 预填配对态、语言与常用网站，避免闪现未配对引导卡
+  void extApi.storage.local
+    .get([
+      'gogems_token',
+      'gogems_endpoint_id',
+      'gogems_browser_kind',
+      'gogems_browser_name',
+      'gogems_top_sites_cache',
+      'gogems_language',
+      'gogems_tabs_prompt_dismissed',
+    ])
+    .then((d: Record<string, unknown>) => {
+      if (d?.gogems_token) state.value.paired = true;
+      if (typeof d?.gogems_endpoint_id === 'string') state.value.endpointId = d.gogems_endpoint_id;
+      if (typeof d?.gogems_browser_kind === 'string' && d.gogems_browser_kind) {
+        state.value.browserKind = d.gogems_browser_kind;
+      }
+      if (typeof d?.gogems_browser_name === 'string' && d.gogems_browser_name) {
+        state.value.browserName = d.gogems_browser_name;
+      }
+      if (Array.isArray(d?.gogems_top_sites_cache) && state.value.topSites.length === 0) {
+        state.value.topSites = d.gogems_top_sites_cache as CachedTopSite[];
+      }
+      if (typeof d?.gogems_language === 'string' && d.gogems_language) {
+        applyExtLanguage(d.gogems_language);
+      }
+      if (d?.gogems_tabs_prompt_dismissed === true) tabsPromptDismissed.value = true;
+    })
+    .catch(() => {});
   void refresh();
   void loadCurrentTabAndFolders();
   searchInputRef.value?.focus();
@@ -1209,7 +1311,7 @@ onUnmounted(() => {
 
 <template>
   <section v-if="state.syncBlock" class="popup blocked" aria-live="polite">
-    <strong>{{ state.browserName }} · Gogems</strong>
+    <strong>{{ displayBrowserName }} · Gogems</strong>
     <p v-if="state.syncBlock === 'unverified_browser'">{{ t('此浏览器暂不支持同步，请使用 HTML 导入导出。') }}</p>
     <p v-else-if="state.syncBlock === 'connection_paused'">{{ t('请先在 Gogems 中恢复同步。') }}</p>
     <p v-else>{{ t('无法读取完整收藏夹，请检查书签权限后重连。') }}</p>
@@ -1341,8 +1443,8 @@ onUnmounted(() => {
       <button v-if="query" type="button" class="search-clear-btn" :title="t('清空')" @click="query = ''">✕</button>
     </div>
 
-    <!-- 未配对引导（FR-02 v0.6.2 方案 A：免校验码单键确认） -->
-    <section v-if="!state.paired && !isSearching" class="card">
+    <!-- 未配对引导（FR-02 v0.6.2 方案 A：免校验码单键确认；stateLoaded 门控避免首屏闪现） -->
+    <section v-if="stateLoaded && !state.paired && !isSearching" class="card">
       <template v-if="state.connectionState === 'pairing'">
         <p class="subtitle">{{ t('已发起连接请求，请在 Gogems 桌面端点击「允许」') }}</p>
         <p class="hint">
@@ -1388,9 +1490,10 @@ onUnmounted(() => {
             :class="{ active: idx === selectedIndex }"
             @mousemove="selectedIndex = idx"
             @focusin="selectedIndex = idx"
+            @keydown.space.prevent="(e) => item.url && openSearchItem(item, { metaOrCtrl: e.metaKey || e.ctrlKey, alt: e.altKey, shift: e.shiftKey })"
             @click="(e) => item.url && openSearchItem(item, { metaOrCtrl: e.metaKey || e.ctrlKey, alt: e.altKey, shift: e.shiftKey })"
           >
-            <span class="site-favicon"><span>{{ item.title.slice(0, 1).toUpperCase() }}</span><img v-if="item.url" :src="faviconUrl(item.url)" alt="" @error="hideMissingFavicon" /></span>
+            <span class="site-favicon"><span>{{ item.title.slice(0, 1).toUpperCase() }}</span><img v-if="item.url && !item.effective_incognito && !item.incognito_paused && faviconUrl(item.url)" :src="faviconUrl(item.url)" alt="" @error="hideMissingFavicon" /></span>
             <div class="res-main">
               <div class="res-title-row">
                 <span class="res-title">{{ item.title }}</span>
@@ -1561,7 +1664,7 @@ onUnmounted(() => {
             </span>
             <span v-else-if="openTopSiteIds.has(site.id)" class="tile-open-dot" :title="t('已打开')"></span>
             <span class="tile-mono">{{ site.title.slice(0, 1).toUpperCase() }}</span>
-            <img :src="faviconUrl(site.url)" alt="" @error="hideMissingFavicon" />
+            <img v-if="!site.effective_incognito && !site.incognito_paused && faviconUrl(site.url)" :src="faviconUrl(site.url)" alt="" @error="hideMissingFavicon" />
           </span>
           <span class="tile-title">{{ site.title }}</span>
         </button>
@@ -1606,7 +1709,7 @@ onUnmounted(() => {
         <div class="page-hero">
           <span class="page-favicon">
             <span class="page-mono">{{ (activeTabTitle || activeTabHost).slice(0, 1).toUpperCase() }}</span>
-            <img v-if="activeTabUrl" :src="faviconUrl(activeTabUrl)" alt="" @error="hideMissingFavicon" />
+            <img v-if="activeTabUrl && !activeTabIsIncognito && !effectiveIncognitoOn && !bookmarkPrefs?.incognito_paused && faviconUrl(activeTabUrl)" :src="faviconUrl(activeTabUrl)" alt="" @error="hideMissingFavicon" />
           </span>
           <div class="page-meta">
             <input
@@ -1767,11 +1870,14 @@ onUnmounted(() => {
     <footer class="footer">
       <div class="foot-left">
         <span class="dot" :class="syncDotClass"></span>
-        <span :title="formatTime(state.lastSyncAt)">{{ syncFooterText }}</span>
+        <span class="foot-text" :title="state.lastError ? t(state.lastError) : formatTime(state.lastSyncAt)">{{ syncFooterText }}</span>
       </div>
       <div class="foot-right">
         <button v-if="state.paired && state.connectionState !== 'online'" class="link-btn" @click="reconnect">
           {{ t('重连') }}
+        </button>
+        <button v-if="state.paired && state.connectionState !== 'online'" class="link-btn muted-link" @click="repairPairing">
+          {{ t('重新配对') }}
         </button>
         <button class="link-btn" @click="openDesktopApp('open')">{{ t('打开 Gogems') }}</button>
       </div>
@@ -1836,6 +1942,11 @@ body {
   border-radius: 99px;
   font-size: 11px;
   font-weight: 500;
+  max-width: 200px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: rgba(128, 128, 128, 0.14);
   color: GrayText;
 }
@@ -2107,6 +2218,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 100%;
+  min-width: 0;
   border: 0.5px solid var(--gg-border);
   border-radius: 99px;
   padding: 3px 9px;
@@ -2115,6 +2228,11 @@ body {
   color: inherit;
   cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.chip > span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .chip:hover {
   border-color: color-mix(in srgb, var(--gg-accent) 50%, transparent);
@@ -2324,6 +2442,10 @@ body {
   border-radius: 16px !important;
   height: 32px;
   font-weight: 600 !important;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ghost-btn {
   flex: 0 0 auto !important;
@@ -2826,6 +2948,18 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.foot-left {
+  flex: 1;
+  min-width: 0;
+}
+.foot-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.foot-right {
+  flex-shrink: 0;
 }
 .dot {
   width: 7px;

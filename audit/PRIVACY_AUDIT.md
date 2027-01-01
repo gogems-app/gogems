@@ -44,7 +44,7 @@ node audit/verify-extension.mjs --verify path/to/EXTENSION_FILES_SHA256.txt
 Or directly compare a locally built `.zip` against an archive extracted from a browser store:
 
 ```bash
-node audit/verify-extension.mjs --compare extensions/release/gogems-main-firefox-v1.0.0.1.zip /path/to/store-downloaded.xpi
+node audit/verify-extension.mjs --compare extensions/release/gogems-main-firefox-v1.0.0.16.zip /path/to/store-downloaded.xpi
 ```
 
 ### 1.3 Transparent Note on UI-Only `isProUnlocked` / `paused_by_plan` Fields
@@ -62,7 +62,7 @@ Inspect [`extensions/src/background/index.ts`](../extensions/src/background/inde
 
 ---
 
-## 2. Verify the 117-Line Firefox / Zen Native Messaging Bridge
+## 2. Verify the Minimal Firefox / Zen Native Messaging Bridge
 
 Read the entire file [`bridge/src/main.rs`](../bridge/src/main.rs) and [`bridge/Cargo.toml`](../bridge/Cargo.toml):
 - **Zero external dependencies** (`[dependencies]` is empty).

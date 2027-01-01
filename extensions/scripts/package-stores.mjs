@@ -123,6 +123,12 @@ function zipDir(srcDir, outZip, stripKey = false) {
 function main() {
   const version = validateManifests();
   fs.mkdirSync(RELEASE_DIR, { recursive: true });
+  // 打包前清理历史旧版本 zip（保留 archive/ 与 store-assets/ 目录），避免多版本混杂污染清单
+  for (const entry of fs.readdirSync(RELEASE_DIR, { withFileTypes: true })) {
+    if (entry.isFile() && /^gogems-(main|newtab)-(chrome|edge|firefox)-v.+\.zip$/.test(entry.name)) {
+      fs.unlinkSync(path.join(RELEASE_DIR, entry.name));
+    }
+  }
 
   const targets = [
     { src: 'chrome', out: `gogems-main-chrome-v${version}.zip`, store: 'Chrome Web Store', stripKey: true },

@@ -321,3 +321,163 @@ for (const browser of ['chrome', 'firefox']) {
   assert.equal(opMsg.op.parent_native_id, '1', 'Must not leak excluded Trash root id');
   console.log('PASS opera custom root exclusion, Trash double-remove purge & real-time delete');
 }
+
+// Phase 2 regression tests: EchoGuard URL normalization, Chrome dual bookmark bars, same-parent move offset, and invalid_token auto-unpair
+{
+  for (const browser of ['chrome', 'firefox']) {
+    const { outputFiles } = await build({
+      stdin: {
+        contents: fs.readFileSync('src/background/index.ts', 'utf8') + `
+          Object.assign(globalThis, {
+            idle: async () => { await localEventQueue; await pendingWrites; },
+            handleServerMessage,
+            exportWireTree,
+            computeBrowserInsertIndex,
+            resolveRoots,
+            echoGuard,
+            getUiState: () => uiState,
+            setConnected: () => { authenticated = true; },
+          });`,
+        resolveDir: process.cwd() + '/src/background', loader: 'ts',
+      },
+      bundle: true, write: false, format: 'iife',
+      define: { __GOGEMS_TARGET__: JSON.stringify(browser) },
+      plugins: [{
+        name: 'isolated-transport',
+        setup(ctx) {
+          ctx.onResolve({ filter: /\/shared\/transport$/ }, () => ({ path: 'transport', namespace: 'fixture' }));
+          ctx.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({
+            contents: `export class DesktopTransport {
+              constructor(callbacks) {
+                globalThis.receive = callbacks.onMessage;
+                globalThis.triggerClose = callbacks.onClose;
+              }
+              async connect() {}
+              disconnect() {}
+              isConnected() { return true; }
+              send(msg) { globalThis.sent(msg); return true; }
+            }`,
+          }));
+        },
+      }],
+    });
+
+    const storage = { gogems_token: 'dead-tok', gogems_endpoint_id: 'ep-1', gogems_display_name: 'Test' };
+    const dualTree = browser === 'chrome'
+      ? [{
+          id: '0',
+          children: [
+            { id: '1', folderType: 'bookmarks-bar', syncing: false, children: [
+              { id: 'local-1', parentId: '1', title: 'LocalBar', url: 'https://local.example/' },
+            ] },
+            { id: '5', folderType: 'bookmarks-bar', syncing: true, children: [
+              { id: 'sync-1', parentId: '5', title: 'SyncBar', url: 'https://sync.example/' },
+            ] },
+            { id: '2', folderType: 'other', syncing: false, children: [
+              { id: 'm-local', parentId: '2', title: '书签菜单', children: [] },
+            ] },
+            { id: '6', folderType: 'other', syncing: true, children: [
+              { id: 'm-sync', parentId: '6', title: '书签菜单', children: [] },
+            ] },
+          ],
+        }]
+      : [{
+          id: 'root________',
+          children: [
+            { id: 'toolbar_____', children: [
+              { id: 'a', title: 'A', url: 'https://a.example/' },
+              { id: 'sep', type: 'separator', title: '' },
+              { id: 'b', title: 'B', url: 'https://b.example/' },
+              { id: 'c', title: 'C', url: 'https://c.example/' },
+            ] },
+            { id: 'unfiled_____', children: [] },
+            { id: 'menu________', children: [] },
+          ],
+        }];
+
+    const api = {
+      alarms: { onAlarm: { addListener() {} }, get: async () => null, create() {} },
+      storage: {
+        local: {
+          async get() { return structuredClone(storage); },
+          async set(v) { Object.assign(storage, structuredClone(v)); },
+          async remove(keys) { for (const k of (Array.isArray(keys) ? keys : [keys])) delete storage[k]; },
+        },
+      },
+      permissions: { async contains() { return true; } },
+      runtime: { onMessage: { addListener() {} }, async sendMessage() {}, getManifest: () => ({ version: '1.0.0' }) },
+      bookmarks: {
+        onCreated: { addListener() {} }, onChanged: { addListener() {} },
+        onMoved: { addListener() {} }, onRemoved: { addListener() {} },
+        async getTree() { return structuredClone(dualTree); },
+        async getChildren(pid) {
+          if (browser === 'chrome') {
+            return [
+              { id: 'a', parentId: pid, title: 'A', url: 'https://a.example/' },
+              { id: 'b', parentId: pid, title: 'B', url: 'https://b.example/' },
+              { id: 'c', parentId: pid, title: 'C', url: 'https://c.example/' },
+            ];
+          }
+          return dualTree[0].children[0].children;
+        },
+      },
+    };
+
+    const context = {
+      setTimeout: (fn, ms) => setTimeout(fn, ms).unref(),
+      URL, URLSearchParams, Date,
+      navigator: { userAgent: '' },
+      [browser === 'firefox' ? 'browser' : 'chrome']: api,
+      sent: () => {},
+    };
+    vm.runInNewContext(outputFiles[0].text, context);
+
+    // 1. EchoGuard normalizes trailing slash, uppercase host & whitespace
+    context.echoGuard.register({ event: 'create', parentId: '1', title: 'Ex', url: '  https://EXAMPLE.com  ' });
+    assert.equal(
+      context.echoGuard.consume('create', { parentId: '1', title: 'Ex', url: 'https://example.com/' }),
+      true,
+      `${browser}: EchoGuard must match normalized URL`
+    );
+
+    if (browser === 'chrome') {
+      // 2. Dual syncing + local bookmark bars must have continuous indices (0, 1) and syncing menu preferred
+      const roots = await context.resolveRoots();
+      assert.equal(roots.preferredMenuId, 'm-sync', 'Chromium should prefer syncing Bookmarks Menu');
+      const nodes = await context.exportWireTree();
+      const barNodes = nodes.filter((n) => n.root_key === 'bar' && n.parent_native_id === null);
+      assert.deepEqual(
+        Array.from(barNodes, (n) => [n.native_id, n.index]),
+        [['sync-1', 0], ['local-1', 1]],
+        'Chrome dual bookmark bars must export deterministic continuous indices'
+      );
+      // 3. Chromium downward same-parent move offset (+1)
+      assert.equal(await context.computeBrowserInsertIndex('5', 2, 'a'), 3, 'Chrome downward move needs +1 offset');
+      assert.equal(await context.computeBrowserInsertIndex('5', 0, 'c'), 0, 'Chrome upward move keeps index');
+    } else {
+      // 3. Firefox same-parent move skips moving node and respects separator
+      assert.equal(await context.computeBrowserInsertIndex('toolbar_____', 1, 'a'), 2, 'Firefox downward move after sep');
+      assert.equal(await context.computeBrowserInsertIndex('toolbar_____', 2, 'a'), 3, 'Firefox move to end');
+      assert.equal(await context.computeBrowserInsertIndex('toolbar_____', 0, 'c'), 0, 'Firefox upward move to 0');
+    }
+
+    // 4. invalid_token auth_result clears stored token & preserves error across immediate onClose
+    await context.handleServerMessage({
+      type: 'auth_result',
+      v: 1,
+      ok: false,
+      error_code: 'invalid_token',
+      endpoint_id: null,
+      display_name: null,
+      status: null,
+      token_scope: null,
+      reason: '令牌无效',
+    });
+    context.triggerClose('与 Gogems 桌面端的连接已断开');
+    assert.equal(storage.gogems_token, undefined, `${browser}: invalid_token must clear stored token`);
+    const st = context.getUiState();
+    assert.equal(st.paired, false, `${browser}: invalid_token must set paired=false`);
+    assert.equal(st.lastError, '连接已失效，请重新配对', `${browser}: onClose must preserve auth error`);
+  }
+  console.log('PASS EchoGuard URL normalization, Chrome dual bar indices, move offsets & invalid_token recovery');
+}

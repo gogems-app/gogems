@@ -43,7 +43,7 @@ Gogems follows a **closed-source native desktop core + open-audit browser bounda
 | Component | Source Status | What You Can Verify Here |
 |---|---|---|
 | **Browser Extensions** (`extensions/`) | **Open Source (Apache-2.0)** | Every line running inside Chrome, Edge, Firefox, Brave, Opera, Zen, etc.—reproducibly buildable to verify against official store packages. |
-| **Firefox / Zen Native Bridge** (`bridge/`) | **Open Source (Apache-2.0)** | All 117 lines of zero-dependency Rust bridging Firefox/Zen `stdin/stdout` to the local `0600` Unix domain socket. |
+| **Firefox / Zen Native Bridge** (`bridge/`) | **Open Source (Apache-2.0)** | Minimal, zero-dependency Rust source bridging Firefox/Zen `stdin/stdout` to the local `0600` Unix domain socket. |
 | **Local IPC Protocol & Network Manifest** (`audit/`) | **Public Specification** | Complete WebSocket / Native Messaging message schema, all 5 outbound network request types, and step-by-step macOS runtime verification commands. |
 | **macOS Desktop App** (`Gogems.app`) | **Proprietary (Signed & Notarized)** | Native Rust + SwiftUI engine; verifiable via Apple Developer ID notarization, `lsof`, Little Snitch / `nettop`, and published `SHA256SUMS.txt`. |
 
@@ -74,8 +74,9 @@ brew install --cask gogems
 
 ### Option 2: Direct Download / GitHub Releases
 
-- **Official Website (Cloudflare R2 CDN)**: [https://gogems.app](https://gogems.app)
-- **GitHub Releases (DMG + 6 Store Extension ZIPs + `SHA256SUMS.txt`)**: [Releases](https://github.com/gogems-app/gogems/releases)
+- **Direct Universal DMG (v1.0.0 · Cloudflare R2 CDN)**: [Gogems-1.0.0-universal.dmg](https://dl.gogems.app/releases/1.0.0/16/Gogems-1.0.0-universal.dmg)
+- **Official Website**: [https://gogems.app](https://gogems.app)
+- **GitHub Releases (DMG + 6 Store Extension ZIPs + `SHA256SUMS.txt` + `EXTENSION_FILES_SHA256.txt`)**: [Releases](https://github.com/gogems-app/gogems/releases)
 
 Verify your downloaded DMG against the published `SHA256SUMS.txt`:
 
@@ -132,7 +133,7 @@ Compare your locally built `extensions/release/*.zip` against the official `EXTE
 node audit/verify-extension.mjs --verify path/to/EXTENSION_FILES_SHA256.txt
 ```
 
-### 3. Build the 117-Line Firefox / Zen Native Messaging Bridge
+### 3. Build the Minimal Firefox / Zen Native Messaging Bridge
 
 ```bash
 cd bridge

@@ -243,13 +243,18 @@ export async function resolveRoots(snapshot?: any[]): Promise<RootResolution> {
     }
   }
 
-  // 在 Chromium「其他书签」下查找是否已有「书签菜单」文件夹（FR-04）
+  // 在 Chromium「其他书签」下查找是否已有「书签菜单」文件夹（FR-04），优先选择 syncing（preferredOtherId）下的目录
   let chromiumMenuFolderId: string | null = null;
-  for (const node of topChildren) {
-    if (!otherIds.includes(node.id)) continue;
+  const resolvedPreferredOtherId = preferredOtherId ?? otherIds[0] ?? '2';
+  const orderedOtherNodes = [...topChildren]
+    .filter((node) => otherIds.includes(node.id))
+    .sort((a, b) => (a.id === resolvedPreferredOtherId ? -1 : b.id === resolvedPreferredOtherId ? 1 : 0));
+  for (const node of orderedOtherNodes) {
     for (const ch of node.children ?? []) {
       if (!ch.url && ch.title?.trim() === BOOKMARKS_MENU_FOLDER_TITLE) {
-        chromiumMenuFolderId = ch.id;
+        if (!chromiumMenuFolderId) {
+          chromiumMenuFolderId = ch.id;
+        }
         menuIds.push(ch.id);
         break;
       }
@@ -261,7 +266,7 @@ export async function resolveRoots(snapshot?: any[]): Promise<RootResolution> {
     otherIds,
     menuIds,
     preferredBarId: preferredBarId ?? barIds[0] ?? '1',
-    preferredOtherId: preferredOtherId ?? otherIds[0] ?? '2',
+    preferredOtherId: resolvedPreferredOtherId,
     preferredMenuId: chromiumMenuFolderId,
     ignoredRootIds,
     chromiumMenuFolderId,
@@ -363,10 +368,12 @@ export async function bookmarksReady(): Promise<boolean> {
 export async function exportWireTree(): Promise<WireTreeNode[]> {
   const { tree, roots } = await readableSnapshot();
   const out: WireTreeNode[] = [];
+  // Chrome 登录账号后同一逻辑根（bar/other/menu）可能有 syncing + local 两个物理根，共享连续 logicalIdx 避免下标冲突
+  const rootLogicalIdx: Record<RootKey, number> = { bar: 0, other: 0, menu: 0 };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function walkChildren(children: any[], parentNativeId: string | null, rootKey: RootKey) {
-    let logicalIdx = 0;
+    let logicalIdx = parentNativeId === null ? rootLogicalIdx[rootKey] : 0;
     for (const item of children ?? []) {
       if (item.type === 'separator') continue; // Firefox 分隔线不同步
       if (item.unmodifiable === 'managed' || item.folderType === 'managed') continue;
@@ -400,18 +407,36 @@ export async function exportWireTree(): Promise<WireTreeNode[]> {
         walkChildren(item.children, String(item.id), rootKey);
       }
     }
+    if (parentNativeId === null) {
+      rootLogicalIdx[rootKey] = logicalIdx;
+    }
   }
 
   const topChildren = tree?.[0]?.children ?? [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const topById = new Map<string, any>();
   for (const rootNode of topChildren) {
-    if (roots.ignoredRootIds.has(rootNode.id)) continue;
-    if (roots.barIds.includes(rootNode.id)) {
-      walkChildren(rootNode.children ?? [], null, 'bar');
-    } else if (roots.menuIds.includes(rootNode.id)) {
-      walkChildren(rootNode.children ?? [], null, 'menu');
-    } else if (roots.otherIds.includes(rootNode.id)) {
-      walkChildren(rootNode.children ?? [], null, 'other');
+    if (!roots.ignoredRootIds.has(rootNode.id)) {
+      topById.set(String(rootNode.id), rootNode);
     }
+  }
+
+  const orderedIds = (ids: string[], preferred: string | null): string[] => {
+    const unique = Array.from(new Set(ids));
+    return unique.sort((a, b) => (a === preferred ? -1 : b === preferred ? 1 : 0));
+  };
+
+  for (const id of orderedIds(roots.barIds, roots.preferredBarId)) {
+    const rootNode = topById.get(id);
+    if (rootNode) walkChildren(rootNode.children ?? [], null, 'bar');
+  }
+  for (const id of orderedIds(roots.menuIds, roots.preferredMenuId)) {
+    const rootNode = topById.get(id);
+    if (rootNode) walkChildren(rootNode.children ?? [], null, 'menu');
+  }
+  for (const id of orderedIds(roots.otherIds, roots.preferredOtherId)) {
+    const rootNode = topById.get(id);
+    if (rootNode) walkChildren(rootNode.children ?? [], null, 'other');
   }
 
   return out;
@@ -444,20 +469,36 @@ export async function resolveWriteParentId(
   return roots.preferredOtherId;
 }
 
-/** 计算包含 Firefox 分隔线偏移后的实际插入下标（FR-04 第 5 条） */
+/** 计算包含同父下移偏移与 Firefox 分隔线偏移后的实际插入下标（FR-04 第 5 条） */
 export async function computeBrowserInsertIndex(
   parentId: string,
-  logicalIndex: number | null
+  logicalIndex: number | null,
+  movingNativeId?: string
 ): Promise<number | undefined> {
   if (logicalIndex === null || logicalIndex < 0) return undefined;
   const children = await extApi.bookmarks.getChildren(parentId);
   if (TARGET_BROWSER !== 'firefox') {
-    return Math.min(logicalIndex, children.length);
+    let target = logicalIndex;
+    if (movingNativeId) {
+      // Chromium bookmarks.move 在同父向下移动时按移除前下标计算插入点，需 +1 补齐偏移
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const oldIdx = children.findIndex((c: any) => String(c.id) === movingNativeId);
+      if (oldIdx >= 0 && oldIdx < logicalIndex) {
+        target = logicalIndex + 1;
+      }
+    }
+    return Math.min(target, children.length);
   }
+  // Firefox bookmarks.move 先移除原节点再按 index 插入；统计非分隔线兄弟时排除被移动节点自身
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const effectiveChildren = movingNativeId
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ? children.filter((c: any) => String(c.id) !== movingNativeId)
+    : children;
   let nonSepSeen = 0;
-  for (let i = 0; i < children.length; i++) {
+  for (let i = 0; i < effectiveChildren.length; i++) {
     if (nonSepSeen === logicalIndex) return i;
-    if (children[i].type !== 'separator') nonSepSeen++;
+    if (effectiveChildren[i].type !== 'separator') nonSepSeen++;
   }
-  return children.length;
+  return effectiveChildren.length;
 }

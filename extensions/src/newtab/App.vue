@@ -30,6 +30,7 @@ const cacheLoaded = ref(false);
 const query = ref('');
 const searchResults = ref<PopupSearchItem[]>([]);
 const searchOnline = ref(true);
+const searchStatus = ref<'idle' | 'ok' | 'offline' | 'timeout' | 'error'>('idle');
 const selectedIndex = ref(0);
 const searchInputRef = ref<HTMLInputElement | null>(null);
 const openSiteIds = ref<Set<string>>(new Set());
@@ -54,11 +55,14 @@ function showToast(msg: string) {
 const visibleSites = computed<CachedTopSite[]>(() =>
   state.value.topSites.slice(0, state.value.displayCount || 16)
 );
-const gridColumns = computed(() =>
-  Math.min(8, Math.max(4, visibleSites.value.length > 8 ? 8 : Math.max(visibleSites.value.length, 4)))
-);
 const isSearching = computed(() => query.value.trim().length > 0);
 const isOnline = computed(() => state.value.connectionState === 'online');
+const isConnectingOrPairing = computed(
+  () => state.value.connectionState === 'connecting' || state.value.connectionState === 'pairing'
+);
+const selectedSearchItem = computed<PopupSearchItem | null>(() =>
+  selectedIndex.value < searchResults.value.length ? searchResults.value[selectedIndex.value] ?? null : null
+);
 const canSelfUninstall = canUninstallSelf();
 
 function handleUninstallSelf() {
@@ -97,10 +101,20 @@ void (async () => {
   }
 })();
 
+function isSafeWebUrl(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 function faviconFor(url: string): string {
   try {
     const u = new URL(url);
-    return `${u.origin}/favicon.ico`;
+    return u.protocol === 'http:' || u.protocol === 'https:' ? `${u.origin}/favicon.ico` : '';
   } catch {
     return '';
   }
@@ -213,9 +227,14 @@ async function openTargetUrl(
   targetEndpointId?: string | null,
   incognito = false,
   ruleIncognito = false,
-  rulePaused = false
+  rulePaused = false,
+  userExplicitTarget = false
 ) {
   if (!url) return;
+  if (!isSafeWebUrl(url)) {
+    showToast(t('不支持打开此链接协议'));
+    return;
+  }
 
   // 免费版已暂停无痕规则绝不静默以普通窗口打开（按住 ⇧ 允许直接单次无痕打开）
   if (rulePaused && !incognito && !isOnline.value) {
@@ -236,23 +255,33 @@ async function openTargetUrl(
   }
 
   if (isOnline.value || wantsIncognitoFlow) {
-    const sourceTabId = targetEndpointId || wantsIncognitoFlow || forceNewTab ? null : await getOwnTabId();
+    // P0-01：处于 incognito_paused 且非用户显式选端时传 null，确保桌面端弹出隐私安全确认
+    const effectiveTargetEp = rulePaused && !incognito && !userExplicitTarget ? null : (targetEndpointId ?? null);
+    const sourceTabId = effectiveTargetEp || wantsIncognitoFlow || forceNewTab ? null : await getOwnTabId();
     try {
       const res = await extApi.runtime.sendMessage({
         type: 'newtab_open_url',
         url,
         bookmark_gid: bookmarkGid ?? null,
-        target_endpoint_id: targetEndpointId ?? null,
+        target_endpoint_id: effectiveTargetEp,
+        user_explicit_target: userExplicitTarget,
         force_new_tab: forceNewTab,
         incognito: incognito || (!isOnline.value && ruleIncognito && incognitoOverride !== false),
         incognito_override: incognitoOverride,
+        bypass_paused_guard: Boolean(incognito),
         source_tab_id: sourceTabId,
       });
       if (res?.handled || res?.incognitoGuard) {
         return;
       }
       if (wantsIncognitoFlow) {
-        showToast(t('离线状态下无法在当前浏览器直接打开无痕窗口，请启动 Gogems 桌面端后重试'));
+        if (!isOnline.value || res?.error === 'offline') {
+          showToast(t('离线状态下无法在当前浏览器直接打开无痕窗口，请启动 Gogems 桌面端后重试'));
+        } else if (res?.error === 'timeout') {
+          showToast(t('打开结果尚未确认，请检查目标浏览器'));
+        } else {
+          showToast(t('目标浏览器无痕打开失败，请确认该浏览器支持无痕窗口后重试'));
+        }
         return;
       }
     } catch {
@@ -311,6 +340,7 @@ async function runNewtabSearch(val: string) {
     searchResults.value = [];
     openSearchGids.value = new Set();
     searchLoading.value = false;
+    searchStatus.value = 'idle';
     pendingNewtabEnter = null;
     return;
   }
@@ -320,17 +350,26 @@ async function runNewtabSearch(val: string) {
     if (generation !== searchGeneration) return;
     selectedIndex.value = 0;
     openSearchGids.value = new Set();
+    const status: 'ok' | 'offline' | 'timeout' | 'error' =
+      res?.status === 'ok' || res?.status === 'timeout' || res?.status === 'offline' || res?.status === 'error'
+        ? res.status
+        : (res?.online ? 'ok' : 'offline');
+    searchStatus.value = status;
     searchOnline.value = Boolean(res?.online);
-    searchResults.value = Array.isArray(res?.items) ? res.items.slice(0, 8) : [];
+    searchResults.value = status === 'ok' && Array.isArray(res?.items) ? res.items.slice(0, 8) : [];
     void probeOpenSearchResults();
     if (pendingNewtabEnter && pendingNewtabEnter.query === q) {
       const pending = pendingNewtabEnter;
       pendingNewtabEnter = null;
-      executeNewtabEnter(pending.metaOrCtrl, pending.alt, pending.shift);
+      // P1-02：搜索超时/离线/异常时严禁把本地私密查询词静默提交到联网搜索引擎
+      if (status === 'ok' && searchResults.value.length > 0) {
+        executeNewtabEnter(pending.metaOrCtrl, pending.alt, pending.shift);
+      }
     }
   } catch {
     if (generation !== searchGeneration) return;
     pendingNewtabEnter = null;
+    searchStatus.value = 'error';
     searchOnline.value = false;
     searchResults.value = [];
   } finally {
@@ -355,9 +394,11 @@ function executeNewtabEnter(metaOrCtrl: boolean, alt: boolean, shift = false) {
     if (hit?.url) {
       const altNormalOverride = alt && !shift && Boolean(hit.effective_incognito) && !hit.incognito_paused;
       const targetEp =
-        metaOrCtrl || (!altNormalOverride && (hit.effective_incognito || hit.incognito_paused))
-          ? (hit.effective_endpoint_id ?? null)
-          : null;
+        hit.incognito_paused && !shift
+          ? null
+          : metaOrCtrl || (!altNormalOverride && Boolean(hit.effective_incognito))
+            ? (hit.effective_endpoint_id ?? null)
+            : null;
       void openTargetUrl(
         hit.url,
         hit.gid,
@@ -365,7 +406,8 @@ function executeNewtabEnter(metaOrCtrl: boolean, alt: boolean, shift = false) {
         targetEp,
         shift,
         Boolean(hit.effective_incognito),
-        Boolean(hit.incognito_paused)
+        Boolean(hit.incognito_paused),
+        false
       );
     }
   } else {
@@ -447,6 +489,26 @@ async function syncWithBackground() {
   }
 }
 
+async function reconnectDesktop() {
+  try {
+    const res = await extApi.runtime.sendMessage({ type: 'newtab_reconnect' });
+    if (res) {
+      state.value = res;
+      applyExtLanguage(res.language);
+      void probeOpenTopSites();
+    }
+  } catch {
+    state.value.connectionState = 'disconnected';
+  }
+}
+
+function handleVisibilityOrFocus() {
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  if (state.value.connectionState === 'disconnected' || state.value.connectionState === 'rejected') {
+    void reconnectDesktop();
+  }
+}
+
 watch(currentLang, () => {
   if (typeof document !== 'undefined') {
     document.title = t('Gogems 新标签页');
@@ -455,11 +517,15 @@ watch(currentLang, () => {
 
 onMounted(() => {
   extApi.runtime.onMessage.addListener(onRuntimeMessage);
+  window.addEventListener('focus', handleVisibilityOrFocus);
+  document.addEventListener('visibilitychange', handleVisibilityOrFocus);
   void syncWithBackground();
 });
 
 onUnmounted(() => {
   extApi.runtime.onMessage.removeListener(onRuntimeMessage);
+  window.removeEventListener('focus', handleVisibilityOrFocus);
+  document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
 });
 </script>
 
@@ -498,6 +564,9 @@ onUnmounted(() => {
 
         <div v-if="isSearching" class="dropdown">
           <div v-if="searchLoading && searchResults.length === 0" class="drop-note">{{ t('搜索中…') }}</div>
+          <div v-else-if="!searchLoading && searchStatus === 'timeout'" class="drop-note">
+            {{ t('搜索超时，请重试，或选择下方使用默认搜索引擎') }}
+          </div>
           <div v-else-if="!searchLoading && !searchOnline" class="drop-note">
             {{ t('Gogems 桌面端未运行，按 ↩ 直接用浏览器默认搜索引擎搜索') }}
           </div>
@@ -516,15 +585,20 @@ onUnmounted(() => {
               item.url,
               item.gid,
               e.altKey,
-              (e.metaKey || e.ctrlKey || (!(e.altKey && !e.shiftKey && item.effective_incognito && !item.incognito_paused) && (item.effective_incognito || item.incognito_paused))) ? (item.effective_endpoint_id ?? null) : null,
+              (item.incognito_paused && !e.shiftKey)
+                ? null
+                : (e.metaKey || e.ctrlKey || (!(e.altKey && !e.shiftKey && item.effective_incognito) && Boolean(item.effective_incognito)))
+                  ? (item.effective_endpoint_id ?? null)
+                  : null,
               e.shiftKey,
               Boolean(item.effective_incognito),
-              Boolean(item.incognito_paused)
+              Boolean(item.incognito_paused),
+              false
             )"
           >
             <span class="drop-icon">
               <img
-                v-if="item.url && !brokenFavicons.has(item.url)"
+                v-if="item.url && !item.effective_incognito && !item.incognito_paused && !brokenFavicons.has(item.url) && faviconFor(item.url)"
                 :src="faviconFor(item.url)"
                 alt=""
                 @error="brokenFavicons.add(item.url)"
@@ -558,11 +632,18 @@ onUnmounted(() => {
             <span class="enter-hint">↩</span>
           </button>
           <div v-if="searchResults.length" class="drop-kbd-hint">
-            <span>{{ selectedIndex < searchResults.length ? (openSearchGids.has(searchResults[selectedIndex]?.gid ?? '') ? t('↩ 切换') : t('↩ 当前浏览器打开')) : t('↩ 网页搜索') }}</span>
-            <template v-if="selectedIndex < searchResults.length">
-              <span>{{ t('⇧↩ 无痕') }}</span>
-              <span>{{ t('⌥↩ 新开') }}</span>
-              <span v-if="isOnline && searchResults[selectedIndex]?.effective_endpoint_id">{{ t('⌘↩ 默认浏览器') }}</span>
+            <template v-if="selectedSearchItem?.effective_incognito">
+              <span>{{ t('↩ 无痕打开') }}</span>
+              <span>{{ t('⌥↩ 普通窗口') }}</span>
+              <span v-if="isOnline && selectedSearchItem?.effective_endpoint_id">{{ t('⌘↩ 默认浏览器') }}</span>
+            </template>
+            <template v-else>
+              <span>{{ selectedSearchItem ? (openSearchGids.has(selectedSearchItem.gid) ? t('↩ 切换') : t('↩ 当前浏览器打开')) : t('↩ 网页搜索') }}</span>
+              <template v-if="selectedSearchItem">
+                <span>{{ t('⇧↩ 无痕') }}</span>
+                <span>{{ t('⌥↩ 新开') }}</span>
+                <span v-if="isOnline && selectedSearchItem.effective_endpoint_id">{{ t('⌘↩ 默认浏览器') }}</span>
+              </template>
             </template>
           </div>
         </div>
@@ -578,7 +659,6 @@ onUnmounted(() => {
       <div
         v-if="visibleSites.length > 0"
         class="sites-grid"
-        :style="{ gridTemplateColumns: `repeat(${gridColumns}, 104px)` }"
       >
         <button
           v-for="site in visibleSites"
@@ -598,10 +678,15 @@ onUnmounted(() => {
             site.url,
             null,
             e.altKey,
-            (!(e.altKey && !e.shiftKey && site.effective_incognito && !site.incognito_paused) && (site.effective_incognito || site.incognito_paused)) ? (site.effective_endpoint_id ?? null) : null,
+            (site.incognito_paused && !e.shiftKey)
+              ? null
+              : (!(e.altKey && !e.shiftKey && site.effective_incognito) && Boolean(site.effective_incognito))
+                ? (site.effective_endpoint_id ?? null)
+                : null,
             e.shiftKey,
             Boolean(site.effective_incognito),
-            Boolean(site.incognito_paused)
+            Boolean(site.incognito_paused),
+            false
           )"
         >
           <span
@@ -609,7 +694,7 @@ onUnmounted(() => {
             :class="{ opened: !site.effective_incognito && openSiteIds.has(site.id), incognito: site.effective_incognito }"
           >
             <img
-              v-if="!brokenFavicons.has(site.url)"
+              v-if="!site.effective_incognito && !site.incognito_paused && !brokenFavicons.has(site.url) && faviconFor(site.url)"
               :src="faviconFor(site.url)"
               class="tile-fav"
               alt=""
@@ -637,9 +722,15 @@ onUnmounted(() => {
           <span>{{ tf('这 {0} 个常用网站在你的各浏览器新标签页里保持一致', visibleSites.length) }}</span>
           <button type="button" class="text-link" @click="openDesktopRoute('topsites')">{{ t('编辑') }}</button>
         </template>
+        <template v-else-if="isConnectingOrPairing">
+          <span class="status-dot connecting"></span>
+          <span>{{ t('正在连接 Gogems 桌面端…') }}</span>
+        </template>
         <template v-else>
           <span class="status-dot offline"></span>
           <span>{{ t('Gogems 没有运行，列表可能不是最新的') }}</span>
+          <button type="button" class="text-link" @click="reconnectDesktop">{{ t('重连') }}</button>
+          <span class="status-sep">·</span>
           <button type="button" class="text-link" @click="openDesktopRoute('open')">{{ t('打开 Gogems') }}</button>
           <template v-if="canSelfUninstall">
             <span class="status-sep">·</span>
@@ -885,9 +976,12 @@ onUnmounted(() => {
 .sites-grid {
   margin-top: 44px;
   display: grid;
+  grid-template-columns: repeat(auto-fit, 104px);
+  width: 100%;
+  max-width: 874px;
+  justify-content: center;
   gap: 24px 6px;
   justify-items: center;
-  max-width: 100%;
 }
 .site-tile {
   width: 96px;
@@ -1040,6 +1134,9 @@ onUnmounted(() => {
 .status-dot.online {
   background: var(--green);
 }
+.status-dot.connecting {
+  background: var(--accent);
+}
 .status-dot.offline {
   background: #ff9500;
 }
@@ -1106,6 +1203,14 @@ onUnmounted(() => {
   .open-pill {
     background: rgba(48, 209, 88, 0.2);
     color: #30d158;
+  }
+  .incog-pill {
+    background: rgba(124, 58, 237, 0.28);
+    color: #c4b5fd;
+  }
+  .incog-paused-pill {
+    background: rgba(142, 142, 147, 0.26);
+    color: #aeaeb2;
   }
   .sem-pill {
     background: rgba(139, 137, 255, 0.22);

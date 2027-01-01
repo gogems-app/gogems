@@ -154,7 +154,7 @@ export type ClientMessage =
       set_incognito_mode?: boolean;
     }
   | { type: 'top_sites_report'; v: number; items: TopSiteWireItem[] }
-  | { type: 'opened'; v: number; url: string; via: string }
+  | { type: 'opened'; v: number; url: string; via: string; incognito?: boolean }
   | {
       type: 'open_in_target';
       v: number;
@@ -162,6 +162,7 @@ export type ClientMessage =
       url: string;
       bookmark_gid?: string | null;
       target_endpoint_id?: string | null;
+      user_explicit_target?: boolean;
       via: string;
       force_new_tab?: boolean;
       incognito?: boolean;
@@ -224,6 +225,7 @@ export type ServerMessage =
       v: number;
       paused_by_plan?: boolean;
       ok: boolean;
+      error_code?: string | null;
       endpoint_id: string | null;
       browser_kind?: string | null;
       display_name: string | null;
@@ -307,6 +309,7 @@ export type ServerMessage =
       default_endpoint_id: string | null;
       incognito_mode: string | null;
       effective_incognito: boolean;
+      folder_effective_incognito?: boolean;
       inherited_incognito: boolean;
       incognito_paused: boolean;
       folder_opener_name: string | null;
@@ -366,6 +369,7 @@ export interface BookmarkPrefsResponse {
   default_endpoint_id: string | null;
   incognito_mode: string | null;
   effective_incognito: boolean;
+  folder_effective_incognito?: boolean;
   inherited_incognito: boolean;
   incognito_paused: boolean;
   folder_opener_name: string | null;

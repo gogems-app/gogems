@@ -32,7 +32,7 @@ npm run package:stores
 To reproduce a specific build number (four-segment manifest version `<version>.<build>`):
 
 ```bash
-BUILD_NUMBER=1 npm run package:stores
+BUILD_NUMBER=16 npm run package:stores
 ```
 
 ### Output Artifacts (`extensions/release/`)

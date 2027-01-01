@@ -59,6 +59,14 @@ export function applyExtLanguage(raw?: string | null): void {
 
 const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
   en: {
+    "连接已失效，请重新配对": "Connection expired. Please pair again.",
+    "重新配对": "Pair Again",
+    "不支持打开此链接协议": "This link scheme cannot be opened.",
+    "搜索超时，请重试，或选择下方使用默认搜索引擎": "Search timed out. Try again, or choose your default search engine below.",
+    "目标浏览器无痕打开失败，请确认该浏览器支持无痕窗口后重试": "Could not open a private window in the target browser. Check browser support and try again.",
+    "↩ 无痕打开": "↩ Private",
+    "⌥↩ 普通窗口": "⌥↩ Normal",
+    "正在连接 Gogems 桌面端…": "Connecting to Gogems desktop app…",
     "Native Messaging 通道已断开": "Native Messaging channel disconnected",
     "未检测到运行中的 Gogems 桌面端（端口 47321-47330）": "Running Gogems desktop app not detected (ports 47321–47330)",
     "与 Gogems 桌面端的连接已断开": "Disconnected from Gogems desktop app",
@@ -93,7 +101,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '已保存到浏览器，等待桌面端同步': 'Saved in this browser. Waiting for desktop sync.',
     '已从浏览器移除，等待桌面端同步': 'Removed from this browser. Waiting for desktop sync.',
     '无法确定推荐文件夹，请手动选择': 'Could not identify the suggested folder. Choose it manually.',
-    '收藏位置：{0}': 'Saved in: {0}',
     '收藏到「{0}」': 'Save to “{0}”',
     '保存中…': 'Saving…',
     '撤销': 'Undo',
@@ -121,10 +128,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '创建': 'Create',
     '开启「防重复打开标签页」': 'Enable "Switch to Open Tab"',
     '推荐': 'Recommended',
-    '打开已打开的网站时直接切换，不刷新页面。仅在本地内存比对，不记录浏览历史。': 'Jump straight to already-open pages without reloading. Matches only in local memory, never records browsing history.',
-    '已开启「防重复打开标签页」，打开已打开的网站时将直接切换过去。': '"Switch to Open Tab" is enabled—already-open sites will switch directly.',
-    '开启并完成': 'Enable & Finish',
-    '开启并切回 Gogems 确认': 'Enable & Switch to Gogems',
     '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接。': 'Make sure Gogems is running on your Mac, then click below to connect.',
 
     '检测到已有收藏，请在 Gogems 确认合并预览': 'Existing bookmarks found. Confirm merge in Gogems.',
@@ -137,22 +140,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '书签栏': 'Bookmarks Bar',
     '其他书签': 'Other Bookmarks',
     '目标浏览器': 'Target browser',
-    '已更新收藏并同步': 'Bookmark updated & synced',
-    '已收藏并同步到其他浏览器': 'Bookmarked & synced to other browsers',
     '保存失败：{0}': 'Save failed: {0}',
-    '已移除收藏并同步': 'Bookmark removed & synced',
     '已开启防重复打开：再次打开已打开的网站时将直接切换过去，不重复开新标签页。':
       'Switch-to-tab enabled: opening an already-open site switches straight to it without duplicates.',
-    '未授予权限，打开收藏时将保持新建标签页行为。可随时重新开启。':
-      'Permission not granted. Bookmarks will open in new tabs. You can enable this anytime.',
     '当前浏览器暂不支持动态申请标签页权限，打开收藏时将保持新建标签页行为。':
       'This browser does not support requesting tabs permission dynamically. Bookmarks will open in new tabs.',
     '尚未同步': 'Not synced yet',
     '在 {0} 中开启「防重复打开标签页」': 'Enable "Switch to Open Tab" in {0}',
     '开启后，当你从 Gogems 全局搜索、主窗口或扩展弹窗打开一个已经在 {0} 打开的网站时，会直接切到已有标签页（不刷新页面），不再重复开出新标签页。':
       'When enabled, opening a site from Gogems that is already open in {0} switches directly to that tab without reloading or creating duplicates.',
-    '隐私说明：浏览器会弹出标签页访问权限确认。Gogems 仅在本地内存中比对当前即将打开的网址，不读取完整浏览记录，不访问无痕窗口，其他无关标签页网址绝不离开浏览器、不写库、不记日志。':
-      'Privacy: Your browser will ask for tabs permission. Gogems only matches URLs in local memory—never reads browsing history, never touches private windows, and never stores or sends unrelated tabs.',
     '当前浏览器已授予防重复打开权限，可以直接关闭此页面。':
       'Tab deduplication permission is already granted. You can close this page.',
     '授权防重复打开': 'Enable Switch-to-Tab',
@@ -160,24 +156,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     'Gogems 已安装到 {0}': 'Gogems Installed in {0}',
     '已与本机 Gogems 桌面端完成配对，书签双向同步已就绪。':
       'Paired with Gogems on your Mac. Two-way bookmark sync is ready.',
-    '建议开启「防重复打开标签页」：打开已打开的网站时直接切换，不刷新页面。':
-      'Tip: Enable "Switch to Open Tab" to jump to open pages without reloading.',
-    '一键开启': 'Enable',
     '顺手固定到工具栏：': 'Pin to Toolbar: ',
     '点击浏览器右上角扩展图标（🧩），将「Gogems」固定显示，随时一键收藏当前网页。':
       'Click the extensions icon (🧩) in the top-right and pin Gogems for quick bookmarking.',
     '完成并关闭此页': 'Done & Close',
     '已连上本机 Gogems！请切回 Gogems 桌面端点击「允许」即可开始同步。':
       'Connected to Gogems! Switch to the Gogems desktop app and click Allow to start syncing.',
-    '顺便开启「防重复打开标签页」（仅本地内存比对，不记录历史）':
-      'Also enable "Switch to Open Tab" (local memory matching only, no history stored)',
-    '授权开启': 'Allow',
-    '已开启防重复打开标签页权限': 'Switch-to-tab permission enabled',
     '提示：点击浏览器右上角扩展菜单（🧩）可将 Gogems 固定到工具栏。':
       'Tip: Click the extensions menu (🧩) in the top-right to pin Gogems to the toolbar.',
     '切回 Gogems 确认': 'Switch to Gogems',
-    '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接（将顺带申请可选的「防重复打开标签页」权限，拒绝也不影响收藏同步）。':
-      'Make sure Gogems is running on your Mac, then click below to pair (optional tabs permission for switch-to-tab will also be requested; declining will not affect sync).',
     '提示：浏览器默认把新装扩展收在右上角 🧩 菜单中，固定后可随时收藏当前页。':
       'Tip: New extensions are tucked inside the top-right 🧩 menu. Pin Gogems for quick access.',
     '连接本机 Gogems': 'Connect to Gogems',
@@ -187,8 +174,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '通道：{0}': 'Channel: {0}',
     '本机 WebSocket (127.0.0.1)': 'Local WebSocket (127.0.0.1)',
     '尚未与 Gogems 桌面端配对': 'Not paired with Gogems desktop app',
-    '点击配对时会顺带询问标签页访问权限，用于打开已打开网站时直接切换（拒绝也可正常同步）。':
-      'Pairing also asks for optional tabs permission to switch to open tabs (declining still syncs bookmarks).',
     '开始配对': 'Start Pairing',
     '打开 Gogems': 'Open Gogems',
     '桌面端未运行，当前使用本浏览器收藏检索（语义检索需要 Gogems 运行）':
@@ -209,15 +194,12 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '开启常去推荐': 'Enable Top Sites',
     '暂无常用网站，可在 Gogems「常用网站」页固定常用入口。':
       'No top sites yet. Pin favorites in Gogems Top Sites.',
-    '{0}（已打开 · 点击切换，⌥+点击新开）': '{0} (Open · Click to switch, ⌥+Click for new tab)',
     '开启「防重复打开」：已打开的网站直接切换': 'Enable Switch-to-Tab for open sites',
     '开启': 'Enable',
     '当前页已收藏': 'Bookmarked',
     '收藏当前页': 'Bookmark This Page',
     '收藏标题': 'Bookmark title',
-    '建议：': 'Suggested:',
     '保存修改': 'Save Changes',
-    '收藏并同步': 'Save & Sync',
     '移除': 'Remove',
     '同步已拦截（{0} 条）': 'Sync held ({0} items)',
     '前往处理': 'Review',
@@ -254,9 +236,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '此收藏已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': 'Auto-incognito is paused on Free. Open Gogems to confirm, or ⇧+Click for one-shot incognito.',
     '此网站已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': 'Auto-incognito is paused on Free. Open Gogems to confirm, or ⇧+Click for one-shot incognito.',
     '无法在目标浏览器无痕打开，请重试': 'Could not open an incognito window in the target browser. Please try again.',
-    '{0}（默认无痕打开，不计入常用网站热度）': '{0} (Opens in incognito by default; excluded from Top Sites)',
-    '{0}（无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} (Incognito rule paused; click to confirm, ⇧+Click for one-shot incognito)',
-    '{0}（已打开 · 点击切换，⌥+点击新开，⇧+点击无痕）': '{0} (Open · Click to switch, ⌥+Click for new tab, ⇧+Click for incognito)',
     '{0}（{1} · 默认无痕打开，不计入热度）': '{0} ({1} · Opens in incognito; excluded from Top Sites)',
     '{0}（{1} · 无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} ({1} · Incognito paused; click to confirm, ⇧+Click for incognito)',
     '1–9 选择浏览器': '1–9 Choose browser',
@@ -289,6 +268,14 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '默认打开浏览器': 'Default browser',
   },
   'zh-Hant': {
+    "连接已失效，请重新配对": "連線已失效，請重新配對",
+    "重新配对": "重新配對",
+    "不支持打开此链接协议": "不支援開啟此連結通訊協定",
+    "搜索超时，请重试，或选择下方使用默认搜索引擎": "搜尋逾時，請重試，或選擇下方使用預設搜尋引擎",
+    "目标浏览器无痕打开失败，请确认该浏览器支持无痕窗口后重试": "目標瀏覽器無痕開啟失敗，請確認該瀏覽器支援無痕視窗後重試",
+    "↩ 无痕打开": "↩ 無痕開啟",
+    "⌥↩ 普通窗口": "⌥↩ 一般視窗",
+    "正在连接 Gogems 桌面端…": "正在連線 Gogems 桌面版…",
     "Native Messaging 通道已断开": "Native Messaging 通道已中斷",
     "未检测到运行中的 Gogems 桌面端（端口 47321-47330）": "未偵測到執行中的 Gogems 桌面端（連接埠 47321-47330）",
     "与 Gogems 桌面端的连接已断开": "與 Gogems 桌面端的連線已中斷",
@@ -323,7 +310,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '已保存到浏览器，等待桌面端同步': '已儲存至瀏覽器，等待桌面端同步',
     '已从浏览器移除，等待桌面端同步': '已從瀏覽器移除，等待桌面端同步',
     '无法确定推荐文件夹，请手动选择': '無法確定建議的資料夾，請手動選擇',
-    '收藏位置：{0}': '書籤位置：{0}',
     '收藏到「{0}」': '加入書籤至「{0}」',
     '保存中…': '儲存中…',
     '撤销': '復原',
@@ -351,10 +337,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '创建': '建立',
     '开启「防重复打开标签页」': '開啟「防重複開分頁」',
     '推荐': '推薦',
-    '打开已打开的网站时直接切换，不刷新页面。仅在本地内存比对，不记录浏览历史。': '開啟已開啟的網站時直接切換，不重新整理頁面。僅在本機記憶體比對，不記錄瀏覽紀錄。',
-    '已开启「防重复打开标签页」，打开已打开的网站时将直接切换过去。': '已開啟「防重複開分頁」，開啟已開啟的網站時將直接切換過去。',
-    '开启并完成': '開啟並完成',
-    '开启并切回 Gogems 确认': '開啟並切回 Gogems 確認',
     '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接。': '請確認本機已執行 Gogems 桌面應用，然後點擊下方按鈕發起連線。',
 
     '检测到已有收藏，请在 Gogems 确认合并预览': '偵測到已有收藏，請在 Gogems 確認合併預覽',
@@ -367,22 +349,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '书签栏': '書籤列',
     '其他书签': '其他書籤',
     '目标浏览器': '目標瀏覽器',
-    '已更新收藏并同步': '已更新書籤並同步',
-    '已收藏并同步到其他浏览器': '已加入書籤並同步至其他瀏覽器',
     '保存失败：{0}': '儲存失敗：{0}',
-    '已移除收藏并同步': '已移除書籤並同步',
     '已开启防重复打开：再次打开已打开的网站时将直接切换过去，不重复开新标签页。':
       '已開啟防重複開啟：開啟已開啟的網站時將直接切換至該分頁，不重複開啟新分頁。',
-    '未授予权限，打开收藏时将保持新建标签页行为。可随时重新开启。':
-      '未授予權限，開啟書籤時將維持開啟新分頁。可隨時重新啟用。',
     '当前浏览器暂不支持动态申请标签页权限，打开收藏时将保持新建标签页行为。':
       '目前瀏覽器不支援動態申請分頁權限，開啟書籤時將維持開啟新分頁。',
     '尚未同步': '尚未同步',
     '在 {0} 中开启「防重复打开标签页」': '在 {0} 中開啟「切換至已開啟分頁」',
     '开启后，当你从 Gogems 全局搜索、主窗口或扩展弹窗打开一个已经在 {0} 打开的网站时，会直接切到已有标签页（不刷新页面），不再重复开出新标签页。':
       '開啟後，從 Gogems 開啟已在 {0} 開啟的網站時，會直接切換至該分頁（不重新整理），不再重複開啟新分頁。',
-    '隐私说明：浏览器会弹出标签页访问权限确认。Gogems 仅在本地内存中比对当前即将打开的网址，不读取完整浏览记录，不访问无痕窗口，其他无关标签页网址绝不离开浏览器、不写库、不记日志。':
-      '隱私說明：瀏覽器將詢問分頁存取權限。Gogems 僅於本機記憶體比對目標網址，不讀取瀏覽紀錄、不存取無痕視窗，無關分頁網址絕不離開瀏覽器。',
     '当前浏览器已授予防重复打开权限，可以直接关闭此页面。':
       '此瀏覽器已授予權限，可直接關閉此頁面。',
     '授权防重复打开': '授權開啟',
@@ -390,24 +365,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     'Gogems 已安装到 {0}': 'Gogems 已安裝至 {0}',
     '已与本机 Gogems 桌面端完成配对，书签双向同步已就绪。':
       '已與本機 Gogems 桌面端完成配對，書籤雙向同步已就緒。',
-    '建议开启「防重复打开标签页」：打开已打开的网站时直接切换，不刷新页面。':
-      '建議開啟「切換至已開啟分頁」：開啟已開啟的網站時直接切換，不重新整理。',
-    '一键开启': '一鍵開啟',
     '顺手固定到工具栏：': '固定到工具列：',
     '点击浏览器右上角扩展图标（🧩），将「Gogems」固定显示，随时一键收藏当前网页。':
       '點選瀏覽器右上角擴充功能圖示（🧩），將「Gogems」釘選顯示，隨時一鍵收藏目前網頁。',
     '完成并关闭此页': '完成並關閉',
     '已连上本机 Gogems！请切回 Gogems 桌面端点击「允许」即可开始同步。':
       '已連上本機 Gogems！請切回桌面端點選「允許」即可開始同步。',
-    '顺便开启「防重复打开标签页」（仅本地内存比对，不记录历史）':
-      '順帶開啟「切換至已開啟分頁」（僅本機記憶體比對，不記錄瀏覽紀錄）',
-    '授权开启': '授權開啟',
-    '已开启防重复打开标签页权限': '已開啟防重複開啟分頁權限',
     '提示：点击浏览器右上角扩展菜单（🧩）可将 Gogems 固定到工具栏。':
       '提示：點選右上角擴充功能選單（🧩）可將 Gogems 釘選至工具列。',
     '切回 Gogems 确认': '切回 Gogems 確認',
-    '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接（将顺带申请可选的「防重复打开标签页」权限，拒绝也不影响收藏同步）。':
-      '請確認本機已執行 Gogems 桌面應用程式，再點選下方按鈕連線（將順帶詢問可選分頁權限，拒絕也不影響同步）。',
     '提示：浏览器默认把新装扩展收在右上角 🧩 菜单中，固定后可随时收藏当前页。':
       '提示：瀏覽器預設將新安裝的擴充功能收在右上角 🧩 選單中，釘選後即可隨時使用。',
     '连接本机 Gogems': '連線至本機 Gogems',
@@ -417,8 +383,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '通道：{0}': '通道：{0}',
     '本机 WebSocket (127.0.0.1)': '本機 WebSocket (127.0.0.1)',
     '尚未与 Gogems 桌面端配对': '尚未與 Gogems 桌面端配對',
-    '点击配对时会顺带询问标签页访问权限，用于打开已打开网站时直接切换（拒绝也可正常同步）。':
-      '配對時會順帶詢問分頁存取權限，用於開啟已開啟網站時直接切換（拒絕仍可正常同步）。',
     '开始配对': '開始配對',
     '打开 Gogems': '開啟 Gogems',
     '桌面端未运行，当前使用本浏览器收藏检索（语义检索需要 Gogems 运行）':
@@ -438,15 +402,12 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '开启常去推荐': '開啟常去推薦',
     '暂无常用网站，可在 Gogems「常用网站」页固定常用入口。':
       '尚無常用網站，可在 Gogems「常用網站」頁釘選常用入口。',
-    '{0}（已打开 · 点击切换，⌥+点击新开）': '{0}（已開啟 · 點選切換，⌥+點選開新分頁）',
     '开启「防重复打开」：已打开的网站直接切换': '開啟「防重複開啟」：已開啟網站直接切換',
     '开启': '開啟',
     '当前页已收藏': '此頁已加入書籤',
     '收藏当前页': '將此頁加入書籤',
     '收藏标题': '書籤標題',
-    '建议：': '建議：',
     '保存修改': '儲存變更',
-    '收藏并同步': '加入並同步',
     '移除': '移除',
     '同步已拦截（{0} 条）': '同步已暫停攔截（{0} 筆）',
     '前往处理': '前往處理',
@@ -482,9 +443,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '此收藏已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': '此書籤已暫停預設無痕規則，請啟動 Gogems 確認，或按住 ⇧ 點擊本次無痕開啟',
     '此网站已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': '此網站已暫停預設無痕規則，請啟動 Gogems 確認，或按住 ⇧ 點擊本次無痕開啟',
     '无法在目标浏览器无痕打开，请重试': '無法在目標瀏覽器以無痕開啟，請重試',
-    '{0}（默认无痕打开，不计入常用网站热度）': '{0}（預設無痕開啟，不計入常用網站熱度）',
-    '{0}（无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0}（無痕規則已暫停，點擊確認，⇧+點擊本次無痕開啟）',
-    '{0}（已打开 · 点击切换，⌥+点击新开，⇧+点击无痕）': '{0}（已開啟 · 點擊切換，⌥+點擊新開，⇧+點擊無痕）',
     '{0}（{1} · 默认无痕打开，不计入热度）': '{0}（{1} · 預設無痕開啟，不計入熱度）',
     '{0}（{1} · 无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0}（{1} · 無痕規則已暫停，點擊確認，⇧+點擊本次無痕開啟）',
     '1–9 选择浏览器': '1–9 選擇瀏覽器',
@@ -517,6 +475,14 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '默认打开浏览器': '預設開啟瀏覽器',
   },
   ja: {
+    "连接已失效，请重新配对": "接続が無効になりました。再ペアリングしてください。",
+    "重新配对": "再ペアリング",
+    "不支持打开此链接协议": "このリンクスキームは開けません。",
+    "搜索超时，请重试，或选择下方使用默认搜索引擎": "検索がタイムアウトしました。再試行するか、下の既定の検索エンジンを選んでください。",
+    "目标浏览器无痕打开失败，请确认该浏览器支持无痕窗口后重试": "対象ブラウザでプライベートウィンドウを開けませんでした。対応状況を確認して再試行してください。",
+    "↩ 无痕打开": "↩ プライベート",
+    "⌥↩ 普通窗口": "⌥↩ 通常ウィンドウ",
+    "正在连接 Gogems 桌面端…": "Gogems デスクトップに接続中…",
     "Native Messaging 通道已断开": "Native Messaging チャネルが切断されました",
     "未检测到运行中的 Gogems 桌面端（端口 47321-47330）": "起動中の Gogems デスクトップアプリが見つかりません（ポート 47321-47330）",
     "与 Gogems 桌面端的连接已断开": "Gogems デスクトップアプリとの接続が切断されました",
@@ -551,7 +517,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '已保存到浏览器，等待桌面端同步': 'このブラウザに保存しました。デスクトップとの同期を待っています。',
     '已从浏览器移除，等待桌面端同步': 'このブラウザから削除しました。デスクトップとの同期を待っています。',
     '无法确定推荐文件夹，请手动选择': 'おすすめのフォルダを特定できませんでした。手動で選択してください。',
-    '收藏位置：{0}': '保存先：{0}',
     '收藏到「{0}」': '「{0}」に保存',
     '保存中…': '保存中…',
     '撤销': '元に戻す',
@@ -579,10 +544,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '创建': '作成',
     '开启「防重复打开标签页」': '「重複タブ防止」を有効にする',
     '推荐': 'おすすめ',
-    '打开已打开的网站时直接切换，不刷新页面。仅在本地内存比对，不记录浏览历史。': 'すでに開いているサイトへリロードなしで直接切替。ローカルメモリ内でのみ照合し履歴は記録しません。',
-    '已开启「防重复打开标签页」，打开已打开的网站时将直接切换过去。': '「重複タブ防止」が有効です。開いているサイトはそのままタブを切り替えます。',
-    '开启并完成': '有効にして完了',
-    '开启并切回 Gogems 确认': '有効にして Gogems へ切替',
     '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接。': 'Mac で Gogems アプリが起動していることを確認し、下のボタンで接続してください。',
 
     '检测到已有收藏，请在 Gogems 确认合并预览': '既存のブックマークがあります。Gogemsで統合を確認してください。',
@@ -595,22 +556,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '书签栏': 'ブックマークバー',
     '其他书签': 'その他のブックマーク',
     '目标浏览器': '対象ブラウザ',
-    '已更新收藏并同步': 'ブックマークを更新・同期しました',
-    '已收藏并同步到其他浏览器': '保存して他のブラウザに同期しました',
     '保存失败：{0}': '保存に失敗しました：{0}',
-    '已移除收藏并同步': '削除して同期しました',
     '已开启防重复打开：再次打开已打开的网站时将直接切换过去，不重复开新标签页。':
       'タブ重複防止を有効にしました。すでに開いているサイトは新規タブを作らず切り替えます。',
-    '未授予权限，打开收藏时将保持新建标签页行为。可随时重新开启。':
-      '権限が許可されませんでした。新しいタブで開きます（いつでも有効化できます）。',
     '当前浏览器暂不支持动态申请标签页权限，打开收藏时将保持新建标签页行为。':
       'このブラウザではタブ権限の動的リクエストに未対応のため、新しいタブで開きます。',
     '尚未同步': '未同期',
     '在 {0} 中开启「防重复打开标签页」': '{0} で「既存タブへ切り替え」を有効化',
     '开启后，当你从 Gogems 全局搜索、主窗口或扩展弹窗打开一个已经在 {0} 打开的网站时，会直接切到已有标签页（不刷新页面），不再重复开出新标签页。':
       '有効にすると、{0} で既に開いているサイトを Gogems から開く際、再読み込みせず既存タブへ直接切り替えます。',
-    '隐私说明：浏览器会弹出标签页访问权限确认。Gogems 仅在本地内存中比对当前即将打开的网址，不读取完整浏览记录，不访问无痕窗口，其他无关标签页网址绝不离开浏览器、不写库、不记日志。':
-      'プライバシー：ブラウザがタブ権限の確認を表示します。Gogems はローカルメモリ上でのみ対象 URL を照合し、履歴の読み取りやシークレットウィンドウへのアクセス、保存・送信は一切行いません。',
     '当前浏览器已授予防重复打开权限，可以直接关闭此页面。':
       '権限はすでに付与されています。このページを閉じて構いません。',
     '授权防重复打开': '権限を許可する',
@@ -618,24 +572,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     'Gogems 已安装到 {0}': '{0} に Gogems をインストールしました',
     '已与本机 Gogems 桌面端完成配对，书签双向同步已就绪。':
       'Mac の Gogems デスクトップとペアリング完了。双方向同期の準備が整いました。',
-    '建议开启「防重复打开标签页」：打开已打开的网站时直接切换，不刷新页面。':
-      'おすすめ：「既存タブへ切り替え」を有効にすると、開いているページをリロードせずに切り替えられます。',
-    '一键开启': '有効にする',
     '顺手固定到工具栏：': 'ツールバーに固定：',
     '点击浏览器右上角扩展图标（🧩），将「Gogems」固定显示，随时一键收藏当前网页。':
       '右上の拡張機能アイコン（🧩）から Gogems をピン留めすると、いつでも素早く保存できます。',
     '完成并关闭此页': '完了して閉じる',
     '已连上本机 Gogems！请切回 Gogems 桌面端点击「允许」即可开始同步。':
       'Gogems に接続しました。デスクトップアプリに切り替えて「許可」をクリックすると同期が始まります。',
-    '顺便开启「防重复打开标签页」（仅本地内存比对，不记录历史）':
-      '「既存タブへ切り替え」も有効化（ローカル照合のみ・履歴保存なし）',
-    '授权开启': '許可する',
-    '已开启防重复打开标签页权限': '既存タブ切り替え権限は有効です',
     '提示：点击浏览器右上角扩展菜单（🧩）可将 Gogems 固定到工具栏。':
       'ヒント：右上の拡張機能メニュー（🧩）から Gogems をピン留めできます。',
     '切回 Gogems 确认': 'Gogems を開いて確認',
-    '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接（将顺带申请可选的「防重复打开标签页」权限，拒绝也不影响收藏同步）。':
-      'Mac で Gogems が起動していることを確認し、下のボタンで接続してください（タブ重複防止の任意権限も確認されます）。',
     '提示：浏览器默认把新装扩展收在右上角 🧩 菜单中，固定后可随时收藏当前页。':
       'ヒント：新しい拡張機能は右上の 🧩 メニューに格納されます。ピン留めすると便利です。',
     '连接本机 Gogems': 'Gogems に接続',
@@ -645,8 +590,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '通道：{0}': '通信方式：{0}',
     '本机 WebSocket (127.0.0.1)': 'ローカル WebSocket (127.0.0.1)',
     '尚未与 Gogems 桌面端配对': 'Gogems デスクトップと未ペアリング',
-    '点击配对时会顺带询问标签页访问权限，用于打开已打开网站时直接切换（拒绝也可正常同步）。':
-      'ペアリング時に既存タブ切り替え用の権限を確認します（拒否しても同期できます）。',
     '开始配对': 'ペアリング開始',
     '打开 Gogems': 'Gogems を開く',
     '桌面端未运行，当前使用本浏览器收藏检索（语义检索需要 Gogems 运行）':
@@ -666,15 +609,12 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '开启常去推荐': 'おすすめを有効化',
     '暂无常用网站，可在 Gogems「常用网站」页固定常用入口。':
       'よく使うサイトはまだありません。Gogems でピン留めできます。',
-    '{0}（已打开 · 点击切换，⌥+点击新开）': '{0}（開いています・クリックで切替、⌥+クリックで新規タブ）',
     '开启「防重复打开」：已打开的网站直接切换': '既存タブへ切り替えを有効にする',
     '开启': '有効化',
     '当前页已收藏': 'ブックマーク済み',
     '收藏当前页': 'このページをブックマーク',
     '收藏标题': 'タイトル',
-    '建议：': '候補：',
     '保存修改': '変更を保存',
-    '收藏并同步': '保存して同期',
     '移除': '削除',
     '同步已拦截（{0} 条）': '同期を保留中（{0} 件）',
     '前往处理': '確認する',
@@ -710,9 +650,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '此收藏已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': '自動シークレットは一時停止中です。Gogems を起動して確認するか、⇧+クリックで今回のみシークレットで開けます。',
     '此网站已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': '自動シークレットは一時停止中です。Gogems を起動して確認するか、⇧+クリックで今回のみシークレットで開けます。',
     '无法在目标浏览器无痕打开，请重试': '対象ブラウザでシークレットウィンドウを開けませんでした。再試行してください。',
-    '{0}（默认无痕打开，不计入常用网站热度）': '{0}（デフォルトでシークレットで開く・よく使うサイト集計外）',
-    '{0}（无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0}（シークレット一時停止中・クリックで確認、⇧+クリックで今回のみシークレット）',
-    '{0}（已打开 · 点击切换，⌥+点击新开，⇧+点击无痕）': '{0}（開いています・クリックで切替、⌥+クリックで新規タブ、⇧+クリックでシークレット）',
     '{0}（{1} · 默认无痕打开，不计入热度）': '{0}（{1}・デフォルトでシークレット・集計外）',
     '{0}（{1} · 无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0}（{1}・シークレット一時停止中・クリックで確認、⇧+クリックでシークレット）',
     '1–9 选择浏览器': '1–9 ブラウザを選択',
@@ -745,6 +682,14 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '默认打开浏览器': '既定のブラウザ',
   },
   ko: {
+    "连接已失效，请重新配对": "연결이 만료되었습니다. 다시 페어링해 주세요.",
+    "重新配对": "다시 페어링",
+    "不支持打开此链接协议": "이 링크 프로토콜은 열 수 없습니다.",
+    "搜索超时，请重试，或选择下方使用默认搜索引擎": "검색 시간이 초과되었습니다. 다시 시도하거나 아래의 기본 검색 엔진을 선택하세요.",
+    "目标浏览器无痕打开失败，请确认该浏览器支持无痕窗口后重试": "대상 브라우저에서 시크릿 창을 열지 못했습니다. 지원 여부를 확인하고 다시 시도하세요.",
+    "↩ 无痕打开": "↩ 시크릿",
+    "⌥↩ 普通窗口": "⌥↩ 일반 창",
+    "正在连接 Gogems 桌面端…": "Gogems 데스크톱에 연결 중…",
     "Native Messaging 通道已断开": "Native Messaging 채널 연결이 끊어졌습니다",
     "未检测到运行中的 Gogems 桌面端（端口 47321-47330）": "실행 중인 Gogems 데스크톱 앱이 감지되지 않았습니다 (포트 47321-47330)",
     "与 Gogems 桌面端的连接已断开": "Gogems 데스크톱 앱과의 연결이 끊어졌습니다",
@@ -779,7 +724,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '已保存到浏览器，等待桌面端同步': '이 브라우저에 저장했습니다. 데스크톱 동기화를 기다리는 중입니다.',
     '已从浏览器移除，等待桌面端同步': '이 브라우저에서 삭제했습니다. 데스크톱 동기화를 기다리는 중입니다.',
     '无法确定推荐文件夹，请手动选择': '추천 폴더를 확인하지 못했습니다. 직접 선택해 주세요.',
-    '收藏位置：{0}': '저장 위치: {0}',
     '收藏到「{0}」': '‘{0}’에 저장',
     '保存中…': '저장 중…',
     '撤销': '실행 취소',
@@ -807,10 +751,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '创建': '생성',
     '开启「防重复打开标签页」': '「중복 탭 방지」 켜기',
     '推荐': '추천',
-    '打开已打开的网站时直接切换，不刷新页面。仅在本地内存比对，不记录浏览历史。': '이미 열린 사이트는 새로고침 없이 바로 전환합니다. 로컬 메모리에서만 비교하며 방문 기록은 저장하지 않습니다.',
-    '已开启「防重复打开标签页」，打开已打开的网站时将直接切换过去。': '「중복 탭 방지」가 활성화되었습니다. 이미 열린 사이트로 바로 전환합니다.',
-    '开启并完成': '켜고 완료',
-    '开启并切回 Gogems 确认': '켜고 Gogems로 전환',
     '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接。': 'Mac에서 Gogems 데스크톱 앱이 실행 중인지 확인한 뒤 아래 버튼을 눌러 연결하세요.',
 
     '检测到已有收藏，请在 Gogems 确认合并预览': '기존 북마크가 있습니다. Gogems에서 병합을 확인하세요.',
@@ -823,22 +763,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '书签栏': '북마크 바',
     '其他书签': '기타 북마크',
     '目标浏览器': '대상 브라우저',
-    '已更新收藏并同步': '북마크가 업데이트 및 동기화되었습니다',
-    '已收藏并同步到其他浏览器': '북마크에 추가하고 다른 브라우저와 동기화했습니다',
     '保存失败：{0}': '저장 실패: {0}',
-    '已移除收藏并同步': '북마크가 삭제 및 동기화되었습니다',
     '已开启防重复打开：再次打开已打开的网站时将直接切换过去，不重复开新标签页。':
       '중복 탭 방지가 켜졌습니다. 이미 열린 사이트는 새로고침 없이 해당 탭으로 전환합니다.',
-    '未授予权限，打开收藏时将保持新建标签页行为。可随时重新开启。':
-      '권한이 부여되지 않아 새 탭으로 열립니다. 언제든 다시 켤 수 있습니다.',
     '当前浏览器暂不支持动态申请标签页权限，打开收藏时将保持新建标签页行为。':
       '이 브라우저는 동적 탭 권한 요청을 지원하지 않아 새 탭으로 열립니다.',
     '尚未同步': '아직 동기화 안 됨',
     '在 {0} 中开启「防重复打开标签页」': '{0}에서 "열린 탭으로 전환" 켜기',
     '开启后，当你从 Gogems 全局搜索、主窗口或扩展弹窗打开一个已经在 {0} 打开的网站时，会直接切到已有标签页（不刷新页面），不再重复开出新标签页。':
       '활성화하면 {0}에 이미 열린 사이트를 Gogems에서 열 때 새로고침 없이 기존 탭으로 바로 전환합니다.',
-    '隐私说明：浏览器会弹出标签页访问权限确认。Gogems 仅在本地内存中比对当前即将打开的网址，不读取完整浏览记录，不访问无痕窗口，其他无关标签页网址绝不离开浏览器、不写库、不记日志。':
-      '개인정보 보호: 브라우저가 탭 권한을 확인합니다. Gogems는 로컬 메모리에서만 URL을 비교하며 방문 기록을 읽거나 시크릿 창에 접근하지 않습니다.',
     '当前浏览器已授予防重复打开权限，可以直接关闭此页面。':
       '이미 권한이 허용되었습니다. 이 페이지를 닫으셔도 됩니다.',
     '授权防重复打开': '권한 허용',
@@ -846,24 +779,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     'Gogems 已安装到 {0}': '{0}에 Gogems 설치됨',
     '已与本机 Gogems 桌面端完成配对，书签双向同步已就绪。':
       'Mac의 Gogems 데스크톱과 페어링되었습니다. 양방향 북마크 동기화가 준비되었습니다.',
-    '建议开启「防重复打开标签页」：打开已打开的网站时直接切换，不刷新页面。':
-      '팁: "열린 탭으로 전환"을 켜면 이미 열린 페이지를 새로고침 없이 바로 전환합니다.',
-    '一键开启': '켜기',
     '顺手固定到工具栏：': '툴바에 고정: ',
     '点击浏览器右上角扩展图标（🧩），将「Gogems」固定显示，随时一键收藏当前网页。':
       '오른쪽 상단의 확장 프로그램 아이콘(🧩)을 눌러 Gogems를 고정하면 언제든 빠르게 북마크할 수 있습니다.',
     '完成并关闭此页': '완료 및 닫기',
     '已连上本机 Gogems！请切回 Gogems 桌面端点击「允许」即可开始同步。':
       'Gogems에 연결되었습니다! 데스크톱 앱으로 돌아가 허용을 누르면 동기화가 시작됩니다.',
-    '顺便开启「防重复打开标签页」（仅本地内存比对，不记录历史）':
-      '"열린 탭으로 전환" 함께 켜기 (로컬 메모리 비교만 수행, 기록 저장 안 함)',
-    '授权开启': '허용',
-    '已开启防重复打开标签页权限': '열린 탭 전환 권한 활성화됨',
     '提示：点击浏览器右上角扩展菜单（🧩）可将 Gogems 固定到工具栏。':
       '팁: 오른쪽 상단 확장 메뉴(🧩)에서 Gogems를 툴바에 고정할 수 있습니다.',
     '切回 Gogems 确认': 'Gogems에서 확인',
-    '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接（将顺带申请可选的「防重复打开标签页」权限，拒绝也不影响收藏同步）。':
-      'Mac에서 Gogems가 실행 중인지 확인한 뒤 아래 버튼을 눌러 연결하세요(선택적 탭 권한도 함께 요청됩니다).',
     '提示：浏览器默认把新装扩展收在右上角 🧩 菜单中，固定后可随时收藏当前页。':
       '팁: 새 확장 프로그램은 기본적으로 🧩 메뉴에 숨겨집니다. 고정하면 편리합니다.',
     '连接本机 Gogems': 'Gogems에 연결',
@@ -873,8 +797,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '通道：{0}': '채널: {0}',
     '本机 WebSocket (127.0.0.1)': '로컬 WebSocket (127.0.0.1)',
     '尚未与 Gogems 桌面端配对': 'Gogems 데스크톱과 연결되지 않음',
-    '点击配对时会顺带询问标签页访问权限，用于打开已打开网站时直接切换（拒绝也可正常同步）。':
-      '페어링 시 열린 탭 전환용 탭 권한을 함께 요청합니다(거부해도 동기화 가능).',
     '开始配对': '페어링 시작',
     '打开 Gogems': 'Gogems 열기',
     '桌面端未运行，当前使用本浏览器收藏检索（语义检索需要 Gogems 运行）':
@@ -894,15 +816,12 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '开启常去推荐': '추천 켜기',
     '暂无常用网站，可在 Gogems「常用网站」页固定常用入口。':
       '자주 가는 사이트가 없습니다. Gogems에서 즐겨찾기를 고정해 보세요.',
-    '{0}（已打开 · 点击切换，⌥+点击新开）': '{0} (열림 · 클릭하여 전환, ⌥+클릭으로 새 탭)',
     '开启「防重复打开」：已打开的网站直接切换': '열린 탭으로 바로 전환 켜기',
     '开启': '켜기',
     '当前页已收藏': '북마크됨',
     '收藏当前页': '현재 페이지 북마크',
     '收藏标题': '북마크 제목',
-    '建议：': '추천:',
     '保存修改': '변경 저장',
-    '收藏并同步': '저장 및 동기화',
     '移除': '삭제',
     '同步已拦截（{0} 条）': '동기화 보류됨 ({0}개)',
     '前往处理': '확인하기',
@@ -938,9 +857,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '此收藏已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': '자동 시크릿 규칙이 일시 중지되었습니다. Gogems를 실행해 확인하거나 ⇧+클릭으로 이번만 시크릿으로 여세요.',
     '此网站已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': '자동 시크릿 규칙이 일시 중지되었습니다. Gogems를 실행해 확인하거나 ⇧+클릭으로 이번만 시크릿으로 여세요.',
     '无法在目标浏览器无痕打开，请重试': '대상 브라우저에서 시크릿 창을 열지 못했습니다. 다시 시도하세요.',
-    '{0}（默认无痕打开，不计入常用网站热度）': '{0} (기본 시크릿 열기 · 자주 가는 사이트 집계 제외)',
-    '{0}（无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} (시크릿 규칙 일시 중지됨 · 클릭하여 확인, ⇧+클릭으로 1회 시크릿 열기)',
-    '{0}（已打开 · 点击切换，⌥+点击新开，⇧+点击无痕）': '{0} (열림 · 클릭하여 전환, ⌥+클릭 새 탭, ⇧+클릭 시크릿)',
     '{0}（{1} · 默认无痕打开，不计入热度）': '{0} ({1} · 기본 시크릿 열기 · 집계 제외)',
     '{0}（{1} · 无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} ({1} · 시크릿 일시 중지됨 · 클릭하여 확인, ⇧+클릭 시크릿)',
     '1–9 选择浏览器': '1–9 브라우저 선택',
@@ -973,6 +889,14 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '默认打开浏览器': '기본 브라우저',
   },
   de: {
+    "连接已失效，请重新配对": "Verbindung abgelaufen. Bitte erneut koppeln.",
+    "重新配对": "Erneut koppeln",
+    "不支持打开此链接协议": "Dieses Link-Protokoll wird nicht unterstützt.",
+    "搜索超时，请重试，或选择下方使用默认搜索引擎": "Zeitüberschreitung bei der Suche. Erneut versuchen oder unten die Standardsuchmaschine wählen.",
+    "目标浏览器无痕打开失败，请确认该浏览器支持无痕窗口后重试": "Privates Fenster konnte im Zielbrowser nicht geöffnet werden. Bitte Unterstützung prüfen und erneut versuchen.",
+    "↩ 无痕打开": "↩ Privat",
+    "⌥↩ 普通窗口": "⌥↩ Normal",
+    "正在连接 Gogems 桌面端…": "Verbinde mit Gogems-Desktop…",
     "Native Messaging 通道已断开": "Native-Messaging-Kanal getrennt",
     "未检测到运行中的 Gogems 桌面端（端口 47321-47330）": "Laufende Gogems-Desktop-App nicht erkannt (Ports 47321–47330)",
     "与 Gogems 桌面端的连接已断开": "Verbindung zur Gogems-Desktop-App getrennt",
@@ -1007,7 +931,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '已保存到浏览器，等待桌面端同步': 'In diesem Browser gespeichert. Warten auf Desktop-Synchronisierung.',
     '已从浏览器移除，等待桌面端同步': 'Aus diesem Browser entfernt. Warten auf Desktop-Synchronisierung.',
     '无法确定推荐文件夹，请手动选择': 'Der empfohlene Ordner konnte nicht ermittelt werden. Bitte manuell auswählen.',
-    '收藏位置：{0}': 'Gespeichert in: {0}',
     '收藏到「{0}」': 'In „{0}“ speichern',
     '保存中…': 'Speichern…',
     '撤销': 'Rückgängig',
@@ -1035,10 +958,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '创建': 'Erstellen',
     '开启「防重复打开标签页」': '„Zu offenem Tab wechseln“ aktivieren',
     '推荐': 'Empfohlen',
-    '打开已打开的网站时直接切换，不刷新页面。仅在本地内存比对，不记录浏览历史。': 'Wechselt direkt zu bereits offenen Seiten ohne Neuladen. Nur lokaler Speichervergleich, kein Verlauf.',
-    '已开启「防重复打开标签页」，打开已打开的网站时将直接切换过去。': '„Zu offenem Tab wechseln“ ist aktiv – offene Websites werden direkt fokussiert.',
-    '开启并完成': 'Aktivieren & Fertig',
-    '开启并切回 Gogems 确认': 'Aktivieren & zu Gogems wechseln',
     '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接。': 'Stelle sicher, dass Gogems auf deinem Mac läuft, und klicke unten zum Verbinden.',
 
     '检测到已有收藏，请在 Gogems 确认合并预览': 'Vorhandene Lesezeichen gefunden. Zusammenführung in Gogems bestätigen.',
@@ -1051,22 +970,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '书签栏': 'Lesezeichenleiste',
     '其他书签': 'Weitere Lesezeichen',
     '目标浏览器': 'Zielbrowser',
-    '已更新收藏并同步': 'Aktualisiert & synchronisiert',
-    '已收藏并同步到其他浏览器': 'Gespeichert & synchronisiert',
     '保存失败：{0}': 'Speichern fehlgeschlagen: {0}',
-    '已移除收藏并同步': 'Entfernt & synchronisiert',
     '已开启防重复打开：再次打开已打开的网站时将直接切换过去，不重复开新标签页。':
       'Tab-Wechsel aktiviert: Bereits offene Websites werden direkt gewechselt, ohne Duplikate.',
-    '未授予权限，打开收藏时将保持新建标签页行为。可随时重新开启。':
-      'Berechtigung abgelehnt. Lesezeichen öffnen in neuen Tabs.',
     '当前浏览器暂不支持动态申请标签页权限，打开收藏时将保持新建标签页行为。':
       'Dynamische Tab-Berechtigung wird hier nicht unterstützt. Es werden neue Tabs geöffnet.',
     '尚未同步': 'Noch nicht synchronisiert',
     '在 {0} 中开启「防重复打开标签页」': '„Zu offenem Tab wechseln“ in {0} aktivieren',
     '开启后，当你从 Gogems 全局搜索、主窗口或扩展弹窗打开一个已经在 {0} 打开的网站时，会直接切到已有标签页（不刷新页面），不再重复开出新标签页。':
       'Wechselt direkt zum bereits offenen Tab in {0}, ohne neu zu laden oder doppelte Tabs zu erstellen.',
-    '隐私说明：浏览器会弹出标签页访问权限确认。Gogems 仅在本地内存中比对当前即将打开的网址，不读取完整浏览记录，不访问无痕窗口，其他无关标签页网址绝不离开浏览器、不写库、不记日志。':
-      'Datenschutz: Gogems vergleicht URLs nur lokal im Arbeitsspeicher, liest keinen Verlauf, ignoriert private Fenster und speichert keine anderen Tabs.',
     '当前浏览器已授予防重复打开权限，可以直接关闭此页面。':
       'Berechtigung bereits erteilt. Du kannst diese Seite schließen.',
     '授权防重复打开': 'Berechtigung erteilen',
@@ -1074,24 +986,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     'Gogems 已安装到 {0}': 'Gogems in {0} installiert',
     '已与本机 Gogems 桌面端完成配对，书签双向同步已就绪。':
       'Mit Gogems auf deinem Mac gekoppelt. Die Zwei-Wege-Synchronisation ist bereit.',
-    '建议开启「防重复打开标签页」：打开已打开的网站时直接切换，不刷新页面。':
-      'Tipp: Aktiviere „Zu offenem Tab wechseln“, um offene Seiten ohne Neuladen anzuzeigen.',
-    '一键开启': 'Aktivieren',
     '顺手固定到工具栏：': 'An Symbolleiste anheften: ',
     '点击浏览器右上角扩展图标（🧩），将「Gogems」固定显示，随时一键收藏当前网页。':
       'Klicke oben rechts auf 🧩 und hefte Gogems an die Symbolleiste an.',
     '完成并关闭此页': 'Fertig & schließen',
     '已连上本机 Gogems！请切回 Gogems 桌面端点击「允许」即可开始同步。':
       'Verbunden! Wechsle zur Gogems-App und klicke auf „Erlauben“, um die Synchronisation zu starten.',
-    '顺便开启「防重复打开标签页」（仅本地内存比对，不记录历史）':
-      '„Zu offenem Tab wechseln“ mitaktivieren (nur lokaler Vergleich, kein Verlauf)',
-    '授权开启': 'Erlauben',
-    '已开启防重复打开标签页权限': 'Tab-Wechsel aktiviert',
     '提示：点击浏览器右上角扩展菜单（🧩）可将 Gogems 固定到工具栏。':
       'Tipp: Über das Erweiterungsmenü (🧩) kannst du Gogems anheften.',
     '切回 Gogems 确认': 'Zu Gogems wechseln',
-    '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接（将顺带申请可选的「防重复打开标签页」权限，拒绝也不影响收藏同步）。':
-      'Stelle sicher, dass Gogems auf deinem Mac läuft, und klicke unten zum Koppeln (optionale Tab-Berechtigung wird mitangefragt).',
     '提示：浏览器默认把新装扩展收在右上角 🧩 菜单中，固定后可随时收藏当前页。':
       'Tipp: Neue Erweiterungen liegen im 🧩-Menü oben rechts.',
     '连接本机 Gogems': 'Mit Gogems verbinden',
@@ -1101,8 +1004,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '通道：{0}': 'Kanal: {0}',
     '本机 WebSocket (127.0.0.1)': 'Lokales WebSocket (127.0.0.1)',
     '尚未与 Gogems 桌面端配对': 'Nicht mit Gogems gekoppelt',
-    '点击配对时会顺带询问标签页访问权限，用于打开已打开网站时直接切换（拒绝也可正常同步）。':
-      'Beim Koppeln wird optional nach Tab-Zugriff für den Tab-Wechsel gefragt.',
     '开始配对': 'Koppeln',
     '打开 Gogems': 'Gogems öffnen',
     '桌面端未运行，当前使用本浏览器收藏检索（语义检索需要 Gogems 运行）':
@@ -1122,15 +1023,12 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '开启常去推荐': 'Top-Sites aktivieren',
     '暂无常用网站，可在 Gogems「常用网站」页固定常用入口。':
       'Noch keine Top-Sites. Hefte Favoriten in Gogems an.',
-    '{0}（已打开 · 点击切换，⌥+点击新开）': '{0} (Offen · Klick wechselt, ⌥+Klick neuer Tab)',
     '开启「防重复打开」：已打开的网站直接切换': 'Zu offenen Tabs wechseln aktivieren',
     '开启': 'Aktivieren',
     '当前页已收藏': 'Bereits gespeichert',
     '收藏当前页': 'Seite speichern',
     '收藏标题': 'Titel',
-    '建议：': 'Vorschläge:',
     '保存修改': 'Speichern',
-    '收藏并同步': 'Speichern & Sync',
     '移除': 'Entfernen',
     '同步已拦截（{0} 条）': 'Sync pausiert ({0})',
     '前往处理': 'Prüfen',
@@ -1166,9 +1064,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '此收藏已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': 'Auto-Inkognito ist pausiert. Starte Gogems zum Bestätigen oder ⇧+Klick für einmaliges Inkognito.',
     '此网站已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': 'Auto-Inkognito ist pausiert. Starte Gogems zum Bestätigen oder ⇧+Klick für einmaliges Inkognito.',
     '无法在目标浏览器无痕打开，请重试': 'Inkognito-Fenster konnte im Zielbrowser nicht geöffnet werden. Bitte erneut versuchen.',
-    '{0}（默认无痕打开，不计入常用网站热度）': '{0} (Standardmäßig Inkognito; zählt nicht zu Top-Sites)',
-    '{0}（无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} (Inkognito pausiert; zum Bestätigen klicken, ⇧+Klick für Inkognito)',
-    '{0}（已打开 · 点击切换，⌥+点击新开，⇧+点击无痕）': '{0} (Geöffnet · Klick zum Wechseln, ⌥+Klick neuer Tab, ⇧+Klick Inkognito)',
     '{0}（{1} · 默认无痕打开，不计入热度）': '{0} ({1} · Standardmäßig Inkognito; zählt nicht zu Top-Sites)',
     '{0}（{1} · 无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} ({1} · Inkognito pausiert; zum Bestätigen klicken, ⇧+Klick Inkognito)',
     '1–9 选择浏览器': '1–9 Browser wählen',
@@ -1201,6 +1096,14 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '默认打开浏览器': 'Standardbrowser',
   },
   fr: {
+    "连接已失效，请重新配对": "Connexion expirée. Veuillez réassocier.",
+    "重新配对": "Réassocier",
+    "不支持打开此链接协议": "Ce protocole de lien n’est pas pris en charge.",
+    "搜索超时，请重试，或选择下方使用默认搜索引擎": "Délai de recherche dépassé. Réessayez ou choisissez le moteur par défaut ci-dessous.",
+    "目标浏览器无痕打开失败，请确认该浏览器支持无痕窗口后重试": "Impossible d’ouvrir une fenêtre privée dans ce navigateur. Vérifiez sa compatibilité et réessayez.",
+    "↩ 无痕打开": "↩ Privé",
+    "⌥↩ 普通窗口": "⌥↩ Normal",
+    "正在连接 Gogems 桌面端…": "Connexion à Gogems Desktop…",
     "Native Messaging 通道已断开": "Canal Native Messaging déconnecté",
     "未检测到运行中的 Gogems 桌面端（端口 47321-47330）": "Application de bureau Gogems introuvable (ports 47321–47330)",
     "与 Gogems 桌面端的连接已断开": "Connexion avec l’application Gogems interrompue",
@@ -1235,7 +1138,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '已保存到浏览器，等待桌面端同步': 'Enregistré dans ce navigateur. En attente de synchronisation avec l’app de bureau.',
     '已从浏览器移除，等待桌面端同步': 'Supprimé de ce navigateur. En attente de synchronisation avec l’app de bureau.',
     '无法确定推荐文件夹，请手动选择': 'Impossible d’identifier le dossier suggéré. Sélectionnez-le manuellement.',
-    '收藏位置：{0}': 'Enregistré dans : {0}',
     '收藏到「{0}」': 'Enregistrer dans « {0} »',
     '保存中…': 'Enregistrement…',
     '撤销': 'Annuler',
@@ -1263,10 +1165,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '创建': 'Créer',
     '开启「防重复打开标签页」': 'Activer « Basculer vers l\'onglet ouvert »',
     '推荐': 'Recommandé',
-    '打开已打开的网站时直接切换，不刷新页面。仅在本地内存比对，不记录浏览历史。': 'Bascule directement vers les pages déjà ouvertes sans recharger. Comparaison locale en mémoire uniquement.',
-    '已开启「防重复打开标签页」，打开已打开的网站时将直接切换过去。': 'L\'anti-doublon d\'onglets est activé : les sites déjà ouverts basculeront directement.',
-    '开启并完成': 'Activer et terminer',
-    '开启并切回 Gogems 确认': 'Activer et revenir à Gogems',
     '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接。': 'Assurez-vous que l\'application Gogems est lancée sur votre Mac, puis cliquez ci-dessous pour connecter.',
 
     '检测到已有收藏，请在 Gogems 确认合并预览': 'Favoris existants détectés. Confirmez la fusion dans Gogems.',
@@ -1279,22 +1177,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '书签栏': 'Barre de favoris',
     '其他书签': 'Autres favoris',
     '目标浏览器': 'Navigateur cible',
-    '已更新收藏并同步': 'Favori mis à jour et synchronisé',
-    '已收藏并同步到其他浏览器': 'Ajouté et synchronisé',
     '保存失败：{0}': 'Échec : {0}',
-    '已移除收藏并同步': 'Supprimé et synchronisé',
     '已开启防重复打开：再次打开已打开的网站时将直接切换过去，不重复开新标签页。':
       'Basculement activé : ouvre directement l’onglet existant sans doublon.',
-    '未授予权限，打开收藏时将保持新建标签页行为。可随时重新开启。':
-      'Autorisation refusée. Les favoris s’ouvriront dans de nouveaux onglets.',
     '当前浏览器暂不支持动态申请标签页权限，打开收藏时将保持新建标签页行为。':
       'Permission dynamique non prise en charge ici. Nouveaux onglets utilisés.',
     '尚未同步': 'Pas encore synchronisé',
     '在 {0} 中开启「防重复打开标签页」': 'Activer « Basculer vers l’onglet ouvert » dans {0}',
     '开启后，当你从 Gogems 全局搜索、主窗口或扩展弹窗打开一个已经在 {0} 打开的网站时，会直接切到已有标签页（不刷新页面），不再重复开出新标签页。':
       'Bascule directement vers l’onglet déjà ouvert dans {0} sans recharger ni créer de doublon.',
-    '隐私说明：浏览器会弹出标签页访问权限确认。Gogems 仅在本地内存中比对当前即将打开的网址，不读取完整浏览记录，不访问无痕窗口，其他无关标签页网址绝不离开浏览器、不写库、不记日志。':
-      'Confidentialité : Gogems compare les URL uniquement en mémoire locale, sans lire l’historique ni les fenêtres privées.',
     '当前浏览器已授予防重复打开权限，可以直接关闭此页面。':
       'Permission déjà accordée. Vous pouvez fermer cet onglet.',
     '授权防重复打开': 'Autoriser',
@@ -1302,24 +1193,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     'Gogems 已安装到 {0}': 'Gogems installé dans {0}',
     '已与本机 Gogems 桌面端完成配对，书签双向同步已就绪。':
       'Jumelé avec Gogems sur votre Mac. La synchronisation bidirectionnelle est prête.',
-    '建议开启「防重复打开标签页」：打开已打开的网站时直接切换，不刷新页面。':
-      'Conseil : activez le basculement vers l’onglet ouvert pour éviter les doublons.',
-    '一键开启': 'Activer',
     '顺手固定到工具栏：': 'Épingler à la barre : ',
     '点击浏览器右上角扩展图标（🧩），将「Gogems」固定显示，随时一键收藏当前网页。':
       'Cliquez sur 🧩 en haut à droite et épinglez Gogems pour un accès rapide.',
     '完成并关闭此页': 'Terminer et fermer',
     '已连上本机 Gogems！请切回 Gogems 桌面端点击「允许」即可开始同步。':
       'Connecté ! Revenez dans Gogems et cliquez sur « Autoriser » pour démarrer la synchronisation.',
-    '顺便开启「防重复打开标签页」（仅本地内存比对，不记录历史）':
-      'Activer aussi le basculement vers l’onglet ouvert (comparaison locale uniquement)',
-    '授权开启': 'Autoriser',
-    '已开启防重复打开标签页权限': 'Basculement d’onglet activé',
     '提示：点击浏览器右上角扩展菜单（🧩）可将 Gogems 固定到工具栏。':
       'Astuce : cliquez sur 🧩 pour épingler Gogems.',
     '切回 Gogems 确认': 'Ouvrir Gogems',
-    '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接（将顺带申请可选的「防重复打开标签页」权限，拒绝也不影响收藏同步）。':
-      'Assurez-vous que Gogems est ouvert sur votre Mac, puis cliquez ci-dessous pour jumeler.',
     '提示：浏览器默认把新装扩展收在右上角 🧩 菜单中，固定后可随时收藏当前页。':
       'Astuce : les nouvelles extensions se trouvent dans le menu 🧩 en haut à droite.',
     '连接本机 Gogems': 'Connecter à Gogems',
@@ -1329,8 +1211,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '通道：{0}': 'Canal : {0}',
     '本机 WebSocket (127.0.0.1)': 'WebSocket local (127.0.0.1)',
     '尚未与 Gogems 桌面端配对': 'Non jumelé avec Gogems',
-    '点击配对时会顺带询问标签页访问权限，用于打开已打开网站时直接切换（拒绝也可正常同步）。':
-      'Le jumelage demande aussi l’accès optionnel aux onglets pour éviter les doublons.',
     '开始配对': 'Jumeler',
     '打开 Gogems': 'Ouvrir Gogems',
     '桌面端未运行，当前使用本浏览器收藏检索（语义检索需要 Gogems 运行）':
@@ -1350,15 +1230,12 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '开启常去推荐': 'Activer suggestions',
     '暂无常用网站，可在 Gogems「常用网站」页固定常用入口。':
       'Aucun site favori. Épinglez vos favoris dans Gogems.',
-    '{0}（已打开 · 点击切换，⌥+点击新开）': '{0} (Ouvert · Clic pour basculer, ⌥+Clic nouvel onglet)',
     '开启「防重复打开」：已打开的网站直接切换': 'Activer le basculement vers l’onglet ouvert',
     '开启': 'Activer',
     '当前页已收藏': 'Dans les favoris',
     '收藏当前页': 'Ajouter cette page',
     '收藏标题': 'Titre du favori',
-    '建议：': 'Suggestions :',
     '保存修改': 'Enregistrer',
-    '收藏并同步': 'Ajouter & Sync',
     '移除': 'Supprimer',
     '同步已拦截（{0} 条）': 'Sync en pause ({0})',
     '前往处理': 'Examiner',
@@ -1394,9 +1271,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '此收藏已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': 'Le mode privé auto est en pause. Ouvrez Gogems pour confirmer ou ⇧+Clic pour ouvrir en privé cette fois.',
     '此网站已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': 'Le mode privé auto est en pause. Ouvrez Gogems pour confirmer ou ⇧+Clic pour ouvrir en privé cette fois.',
     '无法在目标浏览器无痕打开，请重试': 'Impossible d’ouvrir en navigation privée dans le navigateur cible. Veuillez réessayer.',
-    '{0}（默认无痕打开，不计入常用网站热度）': '{0} (Ouverture privée par défaut ; exclu des sites favoris)',
-    '{0}（无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} (Mode privé en pause ; cliquez pour confirmer, ⇧+Clic pour ouvrir en privé)',
-    '{0}（已打开 · 点击切换，⌥+点击新开，⇧+点击无痕）': '{0} (Ouvert · Cliquer pour basculer, ⌥+Clic nouvel onglet, ⇧+Clic privé)',
     '{0}（{1} · 默认无痕打开，不计入热度）': '{0} ({1} · Ouverture privée par défaut ; exclu des statistiques)',
     '{0}（{1} · 无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} ({1} · Mode privé en pause ; cliquez pour confirmer, ⇧+Clic privé)',
     '1–9 选择浏览器': '1–9 Choisir un navigateur',
@@ -1429,6 +1303,14 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '默认打开浏览器': 'Navigateur par défaut',
   },
   es: {
+    "连接已失效，请重新配对": "La conexión caducó. Vuelve a vincular.",
+    "重新配对": "Volver a vincular",
+    "不支持打开此链接协议": "No se puede abrir este protocolo de enlace.",
+    "搜索超时，请重试，或选择下方使用默认搜索引擎": "La búsqueda agotó el tiempo. Inténtalo de nuevo o elige abajo el buscador predeterminado.",
+    "目标浏览器无痕打开失败，请确认该浏览器支持无痕窗口后重试": "No se pudo abrir una ventana privada en el navegador destino. Comprueba si es compatible e inténtalo de nuevo.",
+    "↩ 无痕打开": "↩ Privado",
+    "⌥↩ 普通窗口": "⌥↩ Normal",
+    "正在连接 Gogems 桌面端…": "Conectando con Gogems Desktop…",
     "Native Messaging 通道已断开": "Canal Native Messaging desconectado",
     "未检测到运行中的 Gogems 桌面端（端口 47321-47330）": "No se detectó la app de escritorio Gogems en ejecución (puertos 47321-47330)",
     "与 Gogems 桌面端的连接已断开": "Se desconectó de la app de escritorio Gogems",
@@ -1463,7 +1345,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '已保存到浏览器，等待桌面端同步': 'Guardado en este navegador. Esperando la sincronización con la app de escritorio.',
     '已从浏览器移除，等待桌面端同步': 'Eliminado de este navegador. Esperando la sincronización con la app de escritorio.',
     '无法确定推荐文件夹，请手动选择': 'No se pudo identificar la carpeta sugerida. Selecciónala manualmente.',
-    '收藏位置：{0}': 'Guardado en: {0}',
     '收藏到「{0}」': 'Guardar en «{0}»',
     '保存中…': 'Guardando…',
     '撤销': 'Deshacer',
@@ -1491,10 +1372,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '创建': 'Crear',
     '开启「防重复打开标签页」': 'Activar «Cambiar a pestaña abierta»',
     '推荐': 'Recomendado',
-    '打开已打开的网站时直接切换，不刷新页面。仅在本地内存比对，不记录浏览历史。': 'Salta directamente a páginas ya abiertas sin recargar. Solo compara en memoria local, sin guardar historial.',
-    '已开启「防重复打开标签页」，打开已打开的网站时将直接切换过去。': '«Cambiar a pestaña abierta» está activado: se cambiará directo a los sitios ya abiertos.',
-    '开启并完成': 'Activar y finalizar',
-    '开启并切回 Gogems 确认': 'Activar y volver a Gogems',
     '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接。': 'Asegúrate de que Gogems esté abierto en tu Mac y pulsa abajo para conectar.',
 
     '检测到已有收藏，请在 Gogems 确认合并预览': 'Marcadores existentes detectados. Confirma la fusión en Gogems.',
@@ -1507,22 +1384,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '书签栏': 'Barra de marcadores',
     '其他书签': 'Otros marcadores',
     '目标浏览器': 'Navegador destino',
-    '已更新收藏并同步': 'Marcador actualizado y sincronizado',
-    '已收藏并同步到其他浏览器': 'Guardado y sincronizado',
     '保存失败：{0}': 'Error al guardar: {0}',
-    '已移除收藏并同步': 'Eliminado y sincronizado',
     '已开启防重复打开：再次打开已打开的网站时将直接切换过去，不重复开新标签页。':
       'Cambio de pestaña activado: cambia directo a la pestaña abierta sin duplicados.',
-    '未授予权限，打开收藏时将保持新建标签页行为。可随时重新开启。':
-      'Permiso denegado. Los marcadores se abrirán en pestañas nuevas.',
     '当前浏览器暂不支持动态申请标签页权限，打开收藏时将保持新建标签页行为。':
       'Este navegador no admite solicitar permiso de pestañas dinámicamente.',
     '尚未同步': 'Sin sincronizar',
     '在 {0} 中开启「防重复打开标签页」': 'Activar «Cambiar a pestaña abierta» en {0}',
     '开启后，当你从 Gogems 全局搜索、主窗口或扩展弹窗打开一个已经在 {0} 打开的网站时，会直接切到已有标签页（不刷新页面），不再重复开出新标签页。':
       'Cambia directamente a la pestaña ya abierta en {0} sin recargar ni crear duplicados.',
-    '隐私说明：浏览器会弹出标签页访问权限确认。Gogems 仅在本地内存中比对当前即将打开的网址，不读取完整浏览记录，不访问无痕窗口，其他无关标签页网址绝不离开浏览器、不写库、不记日志。':
-      'Privacidad: Gogems solo compara URLs en memoria local; nunca lee tu historial ni ventanas privadas.',
     '当前浏览器已授予防重复打开权限，可以直接关闭此页面。':
       'Permiso ya concedido. Puedes cerrar esta página.',
     '授权防重复打开': 'Conceder permiso',
@@ -1530,24 +1400,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     'Gogems 已安装到 {0}': 'Gogems instalado en {0}',
     '已与本机 Gogems 桌面端完成配对，书签双向同步已就绪。':
       'Vinculado con Gogems en tu Mac. La sincronización bidireccional está lista.',
-    '建议开启「防重复打开标签页」：打开已打开的网站时直接切换，不刷新页面。':
-      'Consejo: activa «Cambiar a pestaña abierta» para ir directo sin recargar.',
-    '一键开启': 'Activar',
     '顺手固定到工具栏：': 'Fijar en la barra: ',
     '点击浏览器右上角扩展图标（🧩），将「Gogems」固定显示，随时一键收藏当前网页。':
       'Haz clic en 🧩 arriba a la derecha y fija Gogems para guardar páginas al instante.',
     '完成并关闭此页': 'Listo y cerrar',
     '已连上本机 Gogems！请切回 Gogems 桌面端点击「允许」即可开始同步。':
       '¡Conectado! Vuelve a Gogems y haz clic en Permitir para empezar a sincronizar.',
-    '顺便开启「防重复打开标签页」（仅本地内存比对，不记录历史）':
-      'Activar también «Cambiar a pestaña abierta» (solo comparación local)',
-    '授权开启': 'Permitir',
-    '已开启防重复打开标签页权限': 'Permiso de cambio de pestaña activado',
     '提示：点击浏览器右上角扩展菜单（🧩）可将 Gogems 固定到工具栏。':
       'Consejo: haz clic en 🧩 para fijar Gogems a la barra.',
     '切回 Gogems 确认': 'Ir a Gogems',
-    '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接（将顺带申请可选的「防重复打开标签页」权限，拒绝也不影响收藏同步）。':
-      'Asegúrate de que Gogems esté abierto en tu Mac y haz clic abajo para vincular.',
     '提示：浏览器默认把新装扩展收在右上角 🧩 菜单中，固定后可随时收藏当前页。':
       'Consejo: las extensiones nuevas aparecen en el menú 🧩 arriba a la derecha.',
     '连接本机 Gogems': 'Conectar con Gogems',
@@ -1557,8 +1418,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '通道：{0}': 'Canal: {0}',
     '本机 WebSocket (127.0.0.1)': 'WebSocket local (127.0.0.1)',
     '尚未与 Gogems 桌面端配对': 'No vinculado con Gogems',
-    '点击配对时会顺带询问标签页访问权限，用于打开已打开网站时直接切换（拒绝也可正常同步）。':
-      'Al vincular también se pide permiso opcional de pestañas para evitar duplicados.',
     '开始配对': 'Vincular',
     '打开 Gogems': 'Abrir Gogems',
     '桌面端未运行，当前使用本浏览器收藏检索（语义检索需要 Gogems 运行）':
@@ -1578,15 +1437,12 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '开启常去推荐': 'Activar sugerencias',
     '暂无常用网站，可在 Gogems「常用网站」页固定常用入口。':
       'Aún no hay sitios frecuentes. Fija tus favoritos en Gogems.',
-    '{0}（已打开 · 点击切换，⌥+点击新开）': '{0} (Abierto · Clic cambia, ⌥+Clic nueva pestaña)',
     '开启「防重复打开」：已打开的网站直接切换': 'Activar cambio directo a pestañas abiertas',
     '开启': 'Activar',
     '当前页已收藏': 'En marcadores',
     '收藏当前页': 'Guardar esta página',
     '收藏标题': 'Título del marcador',
-    '建议：': 'Sugerencias:',
     '保存修改': 'Guardar',
-    '收藏并同步': 'Guardar y sincronizar',
     '移除': 'Eliminar',
     '同步已拦截（{0} 条）': 'Sincronización en pausa ({0})',
     '前往处理': 'Revisar',
@@ -1622,9 +1478,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '此收藏已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': 'El modo incógnito automático está en pausa. Abre Gogems para confirmar o ⇧+Clic para abrir en incógnito esta vez.',
     '此网站已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': 'El modo incógnito automático está en pausa. Abre Gogems para confirmar o ⇧+Clic para abrir en incógnito esta vez.',
     '无法在目标浏览器无痕打开，请重试': 'No se pudo abrir en incógnito en el navegador de destino. Inténtalo de nuevo.',
-    '{0}（默认无痕打开，不计入常用网站热度）': '{0} (Se abre en incógnito por defecto; no cuenta en Sitios frecuentes)',
-    '{0}（无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} (Incógnito en pausa; clic para confirmar, ⇧+Clic para abrir en incógnito)',
-    '{0}（已打开 · 点击切换，⌥+点击新开，⇧+点击无痕）': '{0} (Abierto · Clic para cambiar, ⌥+Clic nueva pestaña, ⇧+Clic incógnito)',
     '{0}（{1} · 默认无痕打开，不计入热度）': '{0} ({1} · Se abre en incógnito; excluido de estadísticas)',
     '{0}（{1} · 无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} ({1} · Incógnito en pausa; clic para confirmar, ⇧+Clic incógnito)',
     '1–9 选择浏览器': '1–9 Elegir navegador',
@@ -1657,6 +1510,14 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '默认打开浏览器': 'Navegador predeterminado',
   },
   pt: {
+    "连接已失效，请重新配对": "Conexão expirada. Pareie novamente.",
+    "重新配对": "Parear novamente",
+    "不支持打开此链接协议": "Este protocolo de link não é suportado.",
+    "搜索超时，请重试，或选择下方使用默认搜索引擎": "A busca atingiu o tempo limite. Tente novamente ou escolha o buscador padrão abaixo.",
+    "目标浏览器无痕打开失败，请确认该浏览器支持无痕窗口后重试": "Não foi possível abrir janela privada no navegador destino. Verifique o suporte e tente novamente.",
+    "↩ 无痕打开": "↩ Privado",
+    "⌥↩ 普通窗口": "⌥↩ Normal",
+    "正在连接 Gogems 桌面端…": "Conectando ao Gogems Desktop…",
     "Native Messaging 通道已断开": "Canal Native Messaging desconectado",
     "未检测到运行中的 Gogems 桌面端（端口 47321-47330）": "App desktop Gogems em execução não detectado (portas 47321-47330)",
     "与 Gogems 桌面端的连接已断开": "Desconectado do app desktop Gogems",
@@ -1691,7 +1552,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '已保存到浏览器，等待桌面端同步': 'Salvo neste navegador. Aguardando sincronização com o app de desktop.',
     '已从浏览器移除，等待桌面端同步': 'Removido deste navegador. Aguardando sincronização com o app de desktop.',
     '无法确定推荐文件夹，请手动选择': 'Não foi possível identificar a pasta sugerida. Selecione-a manualmente.',
-    '收藏位置：{0}': 'Salvo em: {0}',
     '收藏到「{0}」': 'Salvar em “{0}”',
     '保存中…': 'Salvando…',
     '撤销': 'Desfazer',
@@ -1719,10 +1579,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '创建': 'Criar',
     '开启「防重复打开标签页」': 'Ativar «Alternar para aba aberta»',
     '推荐': 'Recomendado',
-    '打开已打开的网站时直接切换，不刷新页面。仅在本地内存比对，不记录浏览历史。': 'Vai direto para páginas já abertas sem recarregar. Compara apenas na memória local, sem gravar histórico.',
-    '已开启「防重复打开标签页」，打开已打开的网站时将直接切换过去。': '«Alternar para aba aberta» ativado: sites já abertos serão focados diretamente.',
-    '开启并完成': 'Ativar e concluir',
-    '开启并切回 Gogems 确认': 'Ativar e voltar ao Gogems',
     '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接。': 'Verifique se o app Gogems está aberto no Mac e clique abaixo para conectar.',
 
     '检测到已有收藏，请在 Gogems 确认合并预览': 'Favoritos existentes detectados. Confirme a mesclagem no Gogems.',
@@ -1735,22 +1591,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '书签栏': 'Barra de favoritos',
     '其他书签': 'Outros favoritos',
     '目标浏览器': 'Navegador de destino',
-    '已更新收藏并同步': 'Favorito atualizado e sincronizado',
-    '已收藏并同步到其他浏览器': 'Salvo e sincronizado',
     '保存失败：{0}': 'Falha ao salvar: {0}',
-    '已移除收藏并同步': 'Removido e sincronizado',
     '已开启防重复打开：再次打开已打开的网站时将直接切换过去，不重复开新标签页。':
       'Alternância ativada: abre direto a aba já aberta sem duplicar.',
-    '未授予权限，打开收藏时将保持新建标签页行为。可随时重新开启。':
-      'Permissão negada. Favoritos abrirão em novas abas.',
     '当前浏览器暂不支持动态申请标签页权限，打开收藏时将保持新建标签页行为。':
       'Este navegador não suporta permissão dinâmica de abas.',
     '尚未同步': 'Não sincronizado',
     '在 {0} 中开启「防重复打开标签页」': 'Ativar “Alternar para aba aberta” no {0}',
     '开启后，当你从 Gogems 全局搜索、主窗口或扩展弹窗打开一个已经在 {0} 打开的网站时，会直接切到已有标签页（不刷新页面），不再重复开出新标签页。':
       'Alterna diretamente para a aba já aberta no {0} sem recarregar nem duplicar.',
-    '隐私说明：浏览器会弹出标签页访问权限确认。Gogems 仅在本地内存中比对当前即将打开的网址，不读取完整浏览记录，不访问无痕窗口，其他无关标签页网址绝不离开浏览器、不写库、不记日志。':
-      'Privacidade: o Gogems compara URLs apenas na memória local, sem ler histórico nem janelas anônimas.',
     '当前浏览器已授予防重复打开权限，可以直接关闭此页面。':
       'Permissão já concedida. Você pode fechar esta página.',
     '授权防重复打开': 'Conceder permissão',
@@ -1758,24 +1607,15 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     'Gogems 已安装到 {0}': 'Gogems instalado no {0}',
     '已与本机 Gogems 桌面端完成配对，书签双向同步已就绪。':
       'Pareado com o Gogems no seu Mac. A sincronização bidirecional está pronta.',
-    '建议开启「防重复打开标签页」：打开已打开的网站时直接切换，不刷新页面。':
-      'Dica: ative “Alternar para aba aberta” para evitar abas duplicadas.',
-    '一键开启': 'Ativar',
     '顺手固定到工具栏：': 'Fixar na barra: ',
     '点击浏览器右上角扩展图标（🧩），将「Gogems」固定显示，随时一键收藏当前网页。':
       'Clique no ícone 🧩 no canto superior direito e fixe o Gogems.',
     '完成并关闭此页': 'Concluir e fechar',
     '已连上本机 Gogems！请切回 Gogems 桌面端点击「允许」即可开始同步。':
       'Conectado! Volte ao Gogems e clique em Permitir para iniciar a sincronização.',
-    '顺便开启「防重复打开标签页」（仅本地内存比对，不记录历史）':
-      'Ativar também “Alternar para aba aberta” (comparação apenas local)',
-    '授权开启': 'Permitir',
-    '已开启防重复打开标签页权限': 'Alternância de abas ativada',
     '提示：点击浏览器右上角扩展菜单（🧩）可将 Gogems 固定到工具栏。':
       'Dica: clique em 🧩 para fixar o Gogems na barra de ferramentas.',
     '切回 Gogems 确认': 'Ir para o Gogems',
-    '请确认本机已运行 Gogems 桌面应用，然后点击下方按钮发起连接（将顺带申请可选的「防重复打开标签页」权限，拒绝也不影响收藏同步）。':
-      'Certifique-se de que o Gogems está aberto no Mac e clique abaixo para parear.',
     '提示：浏览器默认把新装扩展收在右上角 🧩 菜单中，固定后可随时收藏当前页。':
       'Dica: novas extensões ficam no menu 🧩 no canto superior direito.',
     '连接本机 Gogems': 'Conectar ao Gogems',
@@ -1785,8 +1625,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '通道：{0}': 'Canal: {0}',
     '本机 WebSocket (127.0.0.1)': 'WebSocket local (127.0.0.1)',
     '尚未与 Gogems 桌面端配对': 'Não pareado com o Gogems',
-    '点击配对时会顺带询问标签页访问权限，用于打开已打开网站时直接切换（拒绝也可正常同步）。':
-      'O pareamento também solicita permissão opcional de abas para evitar duplicatas.',
     '开始配对': 'Parear',
     '打开 Gogems': 'Abrir Gogems',
     '桌面端未运行，当前使用本浏览器收藏检索（语义检索需要 Gogems 运行）':
@@ -1806,15 +1644,12 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '开启常去推荐': 'Ativar sugestões',
     '暂无常用网站，可在 Gogems「常用网站」页固定常用入口。':
       'Nenhum site frequente ainda. Fixe favoritos no Gogems.',
-    '{0}（已打开 · 点击切换，⌥+点击新开）': '{0} (Aberto · Clique alterna, ⌥+Clique nova aba)',
     '开启「防重复打开」：已打开的网站直接切换': 'Ativar alternância para abas abertas',
     '开启': 'Ativar',
     '当前页已收藏': 'Nos favoritos',
     '收藏当前页': 'Salvar esta página',
     '收藏标题': 'Título do favorito',
-    '建议：': 'Sugestões:',
     '保存修改': 'Salvar',
-    '收藏并同步': 'Salvar e sincronizar',
     '移除': 'Remover',
     '同步已拦截（{0} 条）': 'Sync pausada ({0})',
     '前往处理': 'Revisar',
@@ -1850,9 +1685,6 @@ const DICT: Record<Exclude<ExtLang, 'zh-Hans'>, Record<string, string>> = {
     '此收藏已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': 'Modo anônimo automático pausado. Abra o Gogems para confirmar ou ⇧+Clique para abrir em anônimo desta vez.',
     '此网站已暂停默认无痕规则，请启动 Gogems 确认或按住 ⇧ 点击本次无痕打开': 'Modo anônimo automático pausado. Abra o Gogems para confirmar ou ⇧+Clique para abrir em anônimo desta vez.',
     '无法在目标浏览器无痕打开，请重试': 'Não foi possível abrir em janela anônima no navegador de destino. Tente novamente.',
-    '{0}（默认无痕打开，不计入常用网站热度）': '{0} (Abre em janela anônima por padrão; não entra nos Mais acessados)',
-    '{0}（无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} (Anônimo pausado; clique para confirmar, ⇧+Clique para abrir em anônimo)',
-    '{0}（已打开 · 点击切换，⌥+点击新开，⇧+点击无痕）': '{0} (Aberto · Clique para alternar, ⌥+Clique nova aba, ⇧+Clique anônimo)',
     '{0}（{1} · 默认无痕打开，不计入热度）': '{0} ({1} · Abre em anônimo; fora das estatísticas)',
     '{0}（{1} · 无痕规则已暂停，点击确认，⇧+点击本次无痕打开）': '{0} ({1} · Anônimo pausado; clique para confirmar, ⇧+Clique anônimo)',
     '1–9 选择浏览器': '1–9 Escolher navegador',

@@ -38,7 +38,7 @@ You can inspect the live public read-only endpoints directly with `curl`:
 # Public health endpoint
 curl -s https://license.gogems.app/health
 
-# Public Ed25519-signed macOS update manifest (once published)
+# Public Ed25519-signed macOS update manifest (returns signed release payload when an update is published)
 curl -s https://license.gogems.app/v1/updates/macos.json
 ```
 

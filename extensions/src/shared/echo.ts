@@ -15,12 +15,27 @@ export interface EchoFingerprint {
 
 const DEFAULT_TTL_MS = 5000;
 
+export function normalizeEchoUrl(url: string | undefined): string | undefined {
+  if (url === undefined) return undefined;
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  try {
+    return new URL(trimmed).href;
+  } catch {
+    return trimmed;
+  }
+}
+
 export class EchoGuard {
   private entries: EchoFingerprint[] = [];
 
   register(fp: Omit<EchoFingerprint, 'expiresAt'>, ttlMs = DEFAULT_TTL_MS): () => void {
     this.prune();
-    const entry = { ...fp, expiresAt: Date.now() + ttlMs };
+    const entry = {
+      ...fp,
+      url: normalizeEchoUrl(fp.url),
+      expiresAt: Date.now() + ttlMs,
+    };
     this.entries.push(entry);
     // An API rejection must only cancel the fingerprint of this particular write.
     return () => {
@@ -37,10 +52,11 @@ export class EchoGuard {
   }): boolean {
     const now = Date.now();
     this.prune(now);
+    const normalizedCandidateUrl = normalizeEchoUrl(candidate.url);
 
     const idx = this.entries.findIndex((e) => {
       if (e.event !== event) return false;
-      if (event === 'create' && Boolean(e.url) !== Boolean(candidate.url)) return false;
+      if (event === 'create' && Boolean(e.url) !== Boolean(normalizedCandidateUrl)) return false;
       if (e.nativeId !== undefined && candidate.nativeId !== undefined && e.nativeId !== candidate.nativeId) {
         return false;
       }
@@ -50,7 +66,7 @@ export class EchoGuard {
       if (e.title !== undefined && candidate.title !== undefined && e.title !== candidate.title) {
         return false;
       }
-      if (e.url !== undefined && candidate.url !== undefined && e.url !== candidate.url) {
+      if (e.url !== undefined && normalizedCandidateUrl !== undefined && e.url !== normalizedCandidateUrl) {
         return false;
       }
       return true;

@@ -69,6 +69,8 @@ if (TARGET_BROWSER === 'firefox' && typeof extApi?.runtime?.getBrowserInfo === '
 
 let isImporting = false;
 let authenticated = false;
+let flushingPendingQueue = false;
+let preserveAuthErrorOnClose = false;
 // A cached opt-in cannot authorize collection on a new connection.
 let liveTopSitesEnabled = false;
 // 严格串行化下行 op 写入与上行本地事件处理，避免高并发突发时乱序或重复创建
@@ -152,12 +154,20 @@ const transport = new DesktopTransport({
   },
   onClose: (reason) => {
     authenticated = false;
+    flushingPendingQueue = false;
     connectionGeneration++;
     liveTopSitesEnabled = false;
-    uiState.connectionState = 'disconnected';
     uiState.syncStatus = null;
     uiState.pausedByPlan = false;
-    uiState.lastError = reason;
+    if (preserveAuthErrorOnClose) {
+      preserveAuthErrorOnClose = false;
+      if (uiState.connectionState !== 'rejected') {
+        uiState.connectionState = 'disconnected';
+      }
+    } else {
+      uiState.connectionState = 'disconnected';
+      uiState.lastError = reason;
+    }
     broadcastUiState();
   },
 });
@@ -222,11 +232,11 @@ extApi.alarms.onAlarm.addListener((alarm: { name: string }) => {
     }
   } else if (alarm.name === 'gogems-tree-hash') {
     if (authenticated) {
-      void reportTreeHash();
+      void reportTreeHash().catch(() => {});
     }
   } else if (alarm.name === 'gogems-top-sites') {
     if (authenticated) {
-      void reportTopSitesIfPermitted();
+      void reportTopSitesIfPermitted().catch(() => {});
     }
   }
 });
@@ -403,6 +413,7 @@ extApi.runtime.onMessage.addListener((msg: any, _sender: any, sendResponse: (r: 
         url: String(msg.url),
         bookmark_gid: msg.bookmark_gid ? String(msg.bookmark_gid) : null,
         target_endpoint_id: msg.target_endpoint_id ? String(msg.target_endpoint_id) : null,
+        user_explicit_target: Boolean(msg.user_explicit_target),
         via: String(msg.via ?? 'popup'),
         force_new_tab: Boolean(msg.force_new_tab),
         incognito: Boolean(msg.incognito),
@@ -445,9 +456,24 @@ extApi.runtime.onMessage.addListener((msg: any, _sender: any, sendResponse: (r: 
 });
 
 function setupAlarms(): void {
-  extApi.alarms.create('gogems-keepalive', { periodInMinutes: 1 });
-  extApi.alarms.create('gogems-tree-hash', { periodInMinutes: 10 });
-  extApi.alarms.create('gogems-top-sites', { periodInMinutes: 30 });
+  const specs: Array<[string, number]> = [
+    ['gogems-keepalive', 1],
+    ['gogems-tree-hash', 10],
+    ['gogems-top-sites', 30],
+  ];
+  for (const [name, periodInMinutes] of specs) {
+    if (typeof extApi.alarms?.get === 'function') {
+      void Promise.resolve(extApi.alarms.get(name))
+        .then((existing) => {
+          if (!existing) extApi.alarms.create(name, { periodInMinutes });
+        })
+        .catch(() => {
+          extApi.alarms.create(name, { periodInMinutes });
+        });
+    } else {
+      extApi.alarms.create(name, { periodInMinutes });
+    }
+  }
 }
 
 async function refreshCachedUiState(): Promise<void> {
@@ -455,7 +481,11 @@ async function refreshCachedUiState(): Promise<void> {
     STORAGE_KEYS.topSitesCache,
     STORAGE_KEYS.topSitesAuto,
     STORAGE_KEYS.reuseOpenTab,
+    STORAGE_KEYS.pendingQueue,
   ]);
+  if (Array.isArray(data[STORAGE_KEYS.pendingQueue])) {
+    uiState.pendingCount = data[STORAGE_KEYS.pendingQueue].length;
+  }
   if (Array.isArray(data[STORAGE_KEYS.topSitesCache])) {
     uiState.topSites = data[STORAGE_KEYS.topSitesCache];
   }
@@ -583,13 +613,24 @@ async function checkOpenUrlsLocally(
   }
 }
 
+function isSafeWebUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 async function handlePopupOpenLocal(
   url: string,
   forceNewTab: boolean,
   via: string,
   incognito = false
 ): Promise<{ ok: boolean; switched: boolean; error?: string }> {
-  if (!url) return { ok: false, switched: false };
+  if (!url || !isSafeWebUrl(url)) {
+    return { ok: false, switched: false, error: 'invalid_url' };
+  }
   // FR-14 build 23：无痕打开绝不上报 opened 热度事件，也不做普通窗口标签页查重
   if (incognito) {
     try {
@@ -604,14 +645,6 @@ async function handlePopupOpenLocal(
       };
     }
   }
-  if (authenticated) {
-    transport.send({
-      type: 'opened',
-      v: PROTOCOL_VERSION,
-      url,
-      via,
-    });
-  }
   const hasTabs = await checkTabsPermission();
   uiState.hasTabsPermission = hasTabs;
 
@@ -622,6 +655,9 @@ async function handlePopupOpenLocal(
       const hit = findBestMatchingTab(tabs, focusedWindowId, url, mode);
       if (hit) {
         await activateExistingTab(hit);
+        if (authenticated) {
+          transport.send({ type: 'opened', v: PROTOCOL_VERSION, url, via });
+        }
         return { ok: true, switched: true };
       }
     } catch {
@@ -630,18 +666,29 @@ async function handlePopupOpenLocal(
   }
 
   // FR-23：未命中已有标签页时，若当前活动标签页已是浏览器空白新标签页且未强制新开，则原位打开
-  const activeTabs = await extApi.tabs.query({ active: true, currentWindow: true });
-  const current = activeTabs?.[0];
-  if (!forceNewTab && current?.id && !current.incognito && isBlankNewTabUrl(current.url)) {
-    await extApi.tabs.update(current.id, { url, active: true });
-  } else {
-    await extApi.tabs.create({
-      url,
-      index: typeof current?.index === 'number' ? current.index + 1 : undefined,
-      active: true,
-    });
+  try {
+    const activeTabs = await extApi.tabs.query({ active: true, currentWindow: true });
+    const current = activeTabs?.[0];
+    if (!forceNewTab && current?.id && !current.incognito && isBlankNewTabUrl(current.url)) {
+      await extApi.tabs.update(current.id, { url, active: true });
+    } else {
+      await extApi.tabs.create({
+        url,
+        index: typeof current?.index === 'number' ? current.index + 1 : undefined,
+        active: true,
+      });
+    }
+    if (authenticated) {
+      transport.send({ type: 'opened', v: PROTOCOL_VERSION, url, via });
+    }
+    return { ok: true, switched: false };
+  } catch (e) {
+    return {
+      ok: false,
+      switched: false,
+      error: e instanceof Error ? e.message : String(e),
+    };
   }
-  return { ok: true, switched: false };
 }
 
 async function handleDesktopSearchWeb(msg: Extract<ServerMessage, { type: 'search_web' }>): Promise<void> {
@@ -980,16 +1027,23 @@ async function applyVerifiedBrowserIdentity(
 }
 
 async function connectDesktop(): Promise<void> {
-  const auth = await loadSavedAuth();
+  const [auth, pendingData] = await Promise.all([
+    loadSavedAuth(),
+    extApi.storage.local.get([STORAGE_KEYS.pendingQueue]),
+  ]);
   uiState.paired = Boolean(auth.token);
   uiState.endpointId = auth.endpointId;
   uiState.displayName = auth.displayName;
+  if (Array.isArray(pendingData[STORAGE_KEYS.pendingQueue])) {
+    uiState.pendingCount = pendingData[STORAGE_KEYS.pendingQueue].length;
+  }
   if (auth.browserKind) {
     uiState.browserKind = auth.browserKind;
   }
   if (auth.browserName) {
     uiState.browserName = auth.browserName;
   }
+  preserveAuthErrorOnClose = false;
   uiState.connectionState = 'connecting';
   uiState.lastError = null;
   broadcastUiState();
@@ -997,6 +1051,7 @@ async function connectDesktop(): Promise<void> {
 }
 
 async function startPairingFlow(): Promise<void> {
+  preserveAuthErrorOnClose = false;
   uiState.verifyCode = null;
   uiState.connectionState = 'pairing';
   uiState.lastError = null;
@@ -1006,14 +1061,10 @@ async function startPairingFlow(): Promise<void> {
   await transport.connect();
 }
 
-async function unpairLocal(): Promise<void> {
-  transport.disconnect();
+async function unpairLocal(preservedReason?: string | null): Promise<void> {
+  preserveAuthErrorOnClose = Boolean(preservedReason);
   authenticated = false;
-  await extApi.storage.local.remove([
-    STORAGE_KEYS.token,
-    STORAGE_KEYS.endpointId,
-    STORAGE_KEYS.displayName,
-  ]);
+  flushingPendingQueue = false;
   uiState = {
     ...uiState,
     connectionState: 'disconnected',
@@ -1022,7 +1073,16 @@ async function unpairLocal(): Promise<void> {
     displayName: null,
     verifyCode: null,
     holdInfo: null,
+    syncBlock: undefined,
+    pausedByPlan: false,
+    lastError: preservedReason ?? null,
   };
+  transport.disconnect();
+  await extApi.storage.local.remove([
+    STORAGE_KEYS.token,
+    STORAGE_KEYS.endpointId,
+    STORAGE_KEYS.displayName,
+  ]);
   broadcastUiState();
 }
 
@@ -1145,14 +1205,28 @@ async function handleServerMessage(msg: ServerMessage): Promise<void> {
         broadcastUiState();
 
         // FR-06 / FR-14 / FR-26：重连后上报 tabs 权限态、冲刷待发队列、分块上报完整收藏树并上报 topSites
-        await reportTabsPermissionStatus();
-        await withPendingQueue(flushPendingQueue);
-        await sendFullTreeChunks('reconcile');
+        flushingPendingQueue = true;
+        try {
+          await reportTabsPermissionStatus();
+          await withPendingQueue(flushPendingQueue);
+        } finally {
+          flushingPendingQueue = false;
+        }
+        await sendFullTreeChunks('reconcile').catch(() => {});
       } else {
         authenticated = false;
-        uiState.connectionState = 'rejected';
-        uiState.lastError = msg.reason ?? '认证失败';
-        broadcastUiState();
+        const reasonText = msg.reason ?? '认证失败';
+        const isInvalidToken =
+          msg.error_code === 'invalid_token' ||
+          /令牌无效|invalid[_\s-]?token/i.test(reasonText);
+        if (isInvalidToken) {
+          await unpairLocal('连接已失效，请重新配对');
+        } else {
+          preserveAuthErrorOnClose = true;
+          uiState.connectionState = 'rejected';
+          uiState.lastError = reasonText;
+          broadcastUiState();
+        }
       }
       break;
     }
@@ -1267,6 +1341,10 @@ async function handleServerMessage(msg: ServerMessage): Promise<void> {
           default_endpoint_id: msg.default_endpoint_id,
           incognito_mode: msg.incognito_mode,
           effective_incognito: Boolean(msg.effective_incognito),
+          folder_effective_incognito:
+            typeof msg.folder_effective_incognito === 'boolean'
+              ? msg.folder_effective_incognito
+              : undefined,
           inherited_incognito: Boolean(msg.inherited_incognito),
           incognito_paused: Boolean(msg.incognito_paused),
           folder_opener_name: msg.folder_opener_name,
@@ -1420,6 +1498,14 @@ async function onLocalChanged(id: string, info: any): Promise<void> {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function onLocalMoved(id: string, info: any): Promise<void> {
+  if (TARGET_BROWSER === 'firefox') {
+    try {
+      const nodes = await extApi.bookmarks.get(id);
+      if (nodes?.[0]?.type === 'separator' || nodes?.[0]?.unmodifiable === 'managed') return;
+    } catch {
+      // ignore lookup race
+    }
+  }
   const parentId = String(info.parentId ?? '');
   const roots = await resolveRoots();
   const ctx = await resolveNodeParentContext(parentId, roots);
@@ -1449,7 +1535,9 @@ async function onLocalMoved(id: string, info: any): Promise<void> {
       return;
     }
     // 节点从排除目录移回同步目录（如从回收站恢复或移动书签拖回书签栏）：触发对账导入整棵子树
-    if (old.ignored && !ctx.ignored && authenticated) await sendFullTreeChunks('reconcile');
+    if (old.ignored && !ctx.ignored && authenticated) {
+      await sendFullTreeChunks('reconcile').catch(() => {});
+    }
     return;
   }
 
@@ -1473,7 +1561,7 @@ async function onLocalMoved(id: string, info: any): Promise<void> {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function onLocalRemoved(id: string, info: any): Promise<void> {
   const parentId = String(info?.parentId ?? info?.node?.parentId ?? '');
-  if (!parentId || info?.node?.unmodifiable === 'managed') return;
+  if (!parentId || info?.node?.type === 'separator' || info?.node?.unmodifiable === 'managed') return;
   const ctx = await resolveNodeParentContext(parentId, await resolveRoots());
   if (ctx.ignored) return;
 
@@ -1550,18 +1638,18 @@ async function applyIncomingOp(op: WireOp, expected?: string): Promise<void> {
         newNativeId = String(dup.id);
       } else {
         const insertIdx = await computeBrowserInsertIndex(targetParentId, op.index);
+        const trimmedUrl = typeof op.url === 'string' ? op.url.trim() : '';
         cancelEcho = echoGuard.register({
           event: 'create',
           parentId: targetParentId,
           title: op.title ?? '',
-          url: op.kind === 'bookmark' ? (op.url ?? undefined) : undefined,
+          url: op.kind === 'bookmark' ? (trimmedUrl || undefined) : undefined,
         });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const payload: any = {
           parentId: targetParentId,
           title: op.title ?? '',
         };
-        const trimmedUrl = typeof op.url === 'string' ? op.url.trim() : '';
         if (op.kind === 'bookmark' && trimmedUrl) payload.url = trimmedUrl;
         if (typeof insertIdx === 'number') payload.index = insertIdx;
         const created = await extApi.bookmarks.create(payload);
@@ -1588,7 +1676,7 @@ async function applyIncomingOp(op: WireOp, expected?: string): Promise<void> {
         (op.root_key ?? 'other') as RootKey,
         (pid, title) => echoGuard.register({ event: 'create', parentId: pid, title })
       );
-      const insertIdx = await computeBrowserInsertIndex(targetParentId, op.index);
+      const insertIdx = await computeBrowserInsertIndex(targetParentId, op.index, op.native_id);
       cancelEcho = echoGuard.register({
         event: 'move',
         nativeId: op.native_id,
@@ -1601,15 +1689,16 @@ async function applyIncomingOp(op: WireOp, expected?: string): Promise<void> {
     } else if (op.op_type === 'remove') {
       const id = op.native_id;
       if (!id || (op.gid === null && !expected)) throw new Error('Missing verified removal target');
+      const isOpera = uiState.browserKind === 'opera' || identity.browserKind === 'opera';
       await removeChecked(id, expected, exportWireTree, () => extApi.bookmarks.getTree(), async () => {
         const cancelRemoveEcho = echoGuard.register({ event: 'remove', nativeId: id });
         // Opera 首次 removeTree 会先移入内置回收站并触发 onMoved，二次调用才会永久清除
-        const cancelTrashMoveEcho = identity.browserKind === 'opera'
+        const cancelTrashMoveEcho = isOpera
           ? echoGuard.register({ event: 'move', nativeId: id })
           : undefined;
         try {
           await extApi.bookmarks.removeTree(id);
-          if (identity.browserKind === 'opera') {
+          if (isOpera) {
             const remaining = await extApi.bookmarks.get(id).catch(() => null);
             const remParent = remaining?.[0]?.parentId;
             if (remParent) {
@@ -1674,23 +1763,33 @@ function dispatchOrEnqueueOp(op: WireOp): Promise<void> {
 }
 
 async function appendOrSend(op: WireOp): Promise<void> {
-  if (authenticated && transport.send({ type: 'op', v: PROTOCOL_VERSION, op })) {
-    return;
-  }
   const data = await extApi.storage.local.get([STORAGE_KEYS.pendingQueue, STORAGE_KEYS.restricted]);
   if (data[STORAGE_KEYS.restricted]) return;
-  const queue: WireOp[] = data[STORAGE_KEYS.pendingQueue] ?? [];
+  const queue: WireOp[] = Array.isArray(data[STORAGE_KEYS.pendingQueue]) ? data[STORAGE_KEYS.pendingQueue] : [];
+  if (authenticated && !flushingPendingQueue && queue.length === 0 && transport.send({ type: 'op', v: PROTOCOL_VERSION, op })) {
+    uiState.pendingCount = 0;
+    return;
+  }
   if (queue.length >= MAX_PENDING_QUEUE) {
     // FR-06 第 5 条：超过 10000 条清空队列并标记需要完整比对
     await extApi.storage.local.set({
       [STORAGE_KEYS.pendingQueue]: [],
       [STORAGE_KEYS.needsReconcile]: true,
-    });
+    }).catch(() => {});
     uiState.pendingCount = 0;
   } else {
     queue.push(op);
-    await extApi.storage.local.set({ [STORAGE_KEYS.pendingQueue]: queue });
-    uiState.pendingCount = queue.length;
+    try {
+      await extApi.storage.local.set({ [STORAGE_KEYS.pendingQueue]: queue });
+      uiState.pendingCount = queue.length;
+    } catch {
+      // 存储配额超限等写盘失败时清空离线队列并降级为重连全量对账，不丢最终一致性
+      await extApi.storage.local.set({
+        [STORAGE_KEYS.pendingQueue]: [],
+        [STORAGE_KEYS.needsReconcile]: true,
+      }).catch(() => {});
+      uiState.pendingCount = 0;
+    }
   }
   broadcastUiState();
 }
@@ -1728,7 +1827,7 @@ async function sendFullTreeChunks(
 
   for (let i = 0; i < totalChunks; i++) {
     const slice = nodes.slice(i * TREE_CHUNK_SIZE, (i + 1) * TREE_CHUNK_SIZE);
-    transport.send({
+    const ok = transport.send({
       type: 'tree_chunk',
       v: PROTOCOL_VERSION,
       sync_session_id: sid,
@@ -1737,8 +1836,12 @@ async function sendFullTreeChunks(
       purpose,
       nodes: slice,
     });
+    if (!ok) {
+      await extApi.storage.local.set({ [STORAGE_KEYS.needsReconcile]: true }).catch(() => {});
+      return;
+    }
   }
-  await extApi.storage.local.set({ [STORAGE_KEYS.needsReconcile]: false });
+  await extApi.storage.local.set({ [STORAGE_KEYS.needsReconcile]: false }).catch(() => {});
 }
 
 async function reportTreeHash(): Promise<void> {

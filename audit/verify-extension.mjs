@@ -53,7 +53,7 @@ function generateManifest(releaseDir, outFile) {
   }
   const zips = fs
     .readdirSync(releaseDir)
-    .filter((name) => name.endsWith('.zip'))
+    .filter((name) => /^gogems-(main|newtab)-(chrome|edge|firefox)-v.+\.zip$/.test(name))
     .sort();
 
   if (zips.length === 0) {

@@ -43,6 +43,7 @@ const isSubmittingCreate = ref(false);
 const searchInputRef = ref<HTMLInputElement | null>(null);
 const createInputRef = ref<HTMLInputElement | null>(null);
 const listContainerRef = ref<HTMLDivElement | null>(null);
+const panelRef = ref<HTMLDivElement | null>(null);
 
 const trimmedQuery = computed(() => query.value.trim());
 const isSearching = computed(() => trimmedQuery.value.length > 0);
@@ -133,6 +134,7 @@ async function openPanel() {
   isOpen.value = true;
   emit('open-change', true);
   await nextTick();
+  panelRef.value?.scrollIntoView({ block: 'nearest' });
   scrollRowIntoView(highlightedId.value, 'center');
   searchInputRef.value?.focus();
 }
@@ -356,7 +358,7 @@ defineExpose({ closePanel });
     </button>
 
     <!-- 展开的树形目录面板（嵌入式展开，绝不被扩展弹窗裁切） -->
-    <div v-if="isOpen" class="fp-panel" @keydown="onPanelKeydown">
+    <div v-if="isOpen" ref="panelRef" class="fp-panel" @keydown="onPanelKeydown">
       <!-- 顶部即时搜索栏 + 全展/全收切换 -->
       <div class="fp-header">
         <div class="fp-search-wrap">

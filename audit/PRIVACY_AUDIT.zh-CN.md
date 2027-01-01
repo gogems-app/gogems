@@ -44,7 +44,7 @@ node audit/verify-extension.mjs --verify path/to/EXTENSION_FILES_SHA256.txt
 也可以把你从商店下载的 `.zip` / `.xpi` 与本地编译产物直接两两对比：
 
 ```bash
-node audit/verify-extension.mjs --compare extensions/release/gogems-main-firefox-v1.0.0.1.zip /path/to/store-downloaded.xpi
+node audit/verify-extension.mjs --compare extensions/release/gogems-main-firefox-v1.0.0.16.zip /path/to/store-downloaded.xpi
 ```
 
 ### 1.3 主动说明：扩展源码中 `isProUnlocked` / `paused_by_plan` 字段的用途
@@ -62,7 +62,7 @@ node audit/verify-extension.mjs --compare extensions/release/gogems-main-firefox
 
 ---
 
-## 二、核验 117 行 Firefox / Zen 本地桥接程序
+## 二、核验极简零依赖 Firefox / Zen 本地桥接程序
 
 完整阅读 [`bridge/src/main.rs`](../bridge/src/main.rs) 与 [`bridge/Cargo.toml`](../bridge/Cargo.toml) 只需 2 分钟：
 - **零第三方依赖**（`[dependencies]` 为空）；

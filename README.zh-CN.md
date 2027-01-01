@@ -43,7 +43,7 @@ Gogems 采用 **「桌面核心闭源 + 浏览器与桥接层 100% 开源可审�
 | 组件 | 开源状态 | 你可以在本仓库核验什么 |
 |---|---|---|
 | **浏览器扩展源码**（`extensions/`） | **开源（Apache-2.0）** | Chrome / Edge / Firefox 主扩展与新标签页扩展的全部源码；可本地复现编译，与官方商店包逐文件核对 SHA-256。 |
-| **Firefox / Zen 本地桥接**（`bridge/`） | **开源（Apache-2.0）** | 仅 117 行、0 第三方外部依赖的纯 Rust 源码，只负责 `stdin/stdout` 与本机 `0600` Unix 套接字透传。 |
+| **Firefox / Zen 本地桥接**（`bridge/`） | **开源（Apache-2.0）** | 极简、0 第三方外部依赖的纯 Rust 源码，只负责 `stdin/stdout` 与本机 `0600` Unix 套接字透传。 |
 | **协议规范与自检手册**（`audit/`） | **完全公开** | 完整本地 IPC 协议字段、全部 5 类外部网络请求白名单、自动化隐私红线检查与 macOS 运行时抓包/端口自检命令。 |
 | **macOS 桌面应用**（`Gogems.app`） | **闭源商业软件（Apple 签名公证）** | 原生 Rust + SwiftUI 核心；可通过 Apple 公证校验、`lsof`、Little Snitch / `nettop` 与每版 `SHA256SUMS.txt` 独立核实运行行为。 |
 
@@ -74,8 +74,9 @@ brew install --cask gogems
 
 ### 方式二：官网直链或 GitHub Releases
 
-- **官方网站（Cloudflare R2 全球加速，国内直连快）**：[https://gogems.app](https://gogems.app)
-- **GitHub Releases（公证 DMG + 6 份商店扩展包 + `SHA256SUMS.txt`）**：[Releases](https://github.com/gogems-app/gogems/releases)
+- **Universal DMG 直链下载（v1.0.0 · Cloudflare R2 全球加速）**：[Gogems-1.0.0-universal.dmg](https://dl.gogems.app/releases/1.0.0/16/Gogems-1.0.0-universal.dmg)
+- **官方网站**：[https://gogems.app](https://gogems.app)
+- **GitHub Releases（公证 DMG + 6 份商店扩展包 + `SHA256SUMS.txt` + `EXTENSION_FILES_SHA256.txt`）**：[Releases](https://github.com/gogems-app/gogems/releases)
 
 下载后可立即核对完整性与苹果公证签名：
 
@@ -132,7 +133,7 @@ node audit/check-privacy-invariants.mjs
 node audit/verify-extension.mjs --verify path/to/EXTENSION_FILES_SHA256.txt
 ```
 
-### 3. 独立编译 117 行 Firefox / Zen 本地桥接器
+### 3. 独立编译极简零依赖 Firefox / Zen 本地桥接器
 
 ```bash
 cd bridge

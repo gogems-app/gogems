@@ -27,11 +27,12 @@ const STORAGE_KEYS = {
 
 const identity = detectBrowserIdentity();
 let authenticated = false;
+let preserveAuthErrorOnClose = false;
 
 const pendingSearchReqs = new Map<string, (items: PopupSearchItem[]) => void>();
 const pendingOpenReqs = new Map<
   string,
-  (res: { handled: boolean; switched: boolean; incognitoGuard?: boolean }) => void
+  (res: { handled: boolean; switched: boolean; incognitoGuard?: boolean; error?: string }) => void
 >();
 const pendingProbeReqs = new Map<string, (matchedIds: string[]) => void>();
 
@@ -58,8 +59,15 @@ const transport = new DesktopTransport({
   },
   onClose: (reason) => {
     authenticated = false;
-    uiState.connectionState = 'disconnected';
-    uiState.lastError = reason;
+    if (preserveAuthErrorOnClose) {
+      preserveAuthErrorOnClose = false;
+      if (uiState.connectionState !== 'rejected') {
+        uiState.connectionState = 'disconnected';
+      }
+    } else {
+      uiState.connectionState = 'disconnected';
+      uiState.lastError = reason;
+    }
     broadcastUiState();
   },
 });
@@ -119,8 +127,22 @@ async function applyVerifiedNewtabBrowser(
   });
 }
 
+async function unpairLocal(preservedReason?: string | null): Promise<void> {
+  preserveAuthErrorOnClose = Boolean(preservedReason);
+  authenticated = false;
+  uiState.paired = false;
+  uiState.endpointId = null;
+  uiState.verifyCode = null;
+  uiState.connectionState = 'disconnected';
+  uiState.lastError = preservedReason ?? null;
+  transport.disconnect();
+  await extApi.storage.local.remove([STORAGE_KEYS.token, STORAGE_KEYS.endpointId]);
+  broadcastUiState();
+}
+
 async function connectDesktop(): Promise<void> {
   await loadCachedState();
+  preserveAuthErrorOnClose = false;
   uiState.connectionState = 'connecting';
   uiState.lastError = null;
   broadcastUiState();
@@ -205,9 +227,18 @@ async function handleServerMessage(msg: ServerMessage): Promise<void> {
         broadcastUiState();
       } else {
         authenticated = false;
-        uiState.connectionState = 'rejected';
-        uiState.lastError = msg.reason ?? '认证失败';
-        broadcastUiState();
+        const reasonText = msg.reason ?? '认证失败';
+        const isInvalidToken =
+          msg.error_code === 'invalid_token' ||
+          /令牌无效|invalid[_\s-]?token/i.test(reasonText);
+        if (isInvalidToken) {
+          await unpairLocal('连接已失效，请重新配对');
+        } else {
+          preserveAuthErrorOnClose = true;
+          uiState.connectionState = 'rejected';
+          uiState.lastError = reasonText;
+          broadcastUiState();
+        }
       }
       break;
     }
@@ -264,6 +295,7 @@ async function handleServerMessage(msg: ServerMessage): Promise<void> {
           handled: Boolean(msg.handled),
           switched: Boolean(msg.switched),
           incognitoGuard: Boolean(msg.incognito_guard),
+          error: msg.error,
         });
       }
       break;
@@ -289,23 +321,30 @@ async function handleServerMessage(msg: ServerMessage): Promise<void> {
   }
 }
 
-async function handleSearch(query: string): Promise<{ online: boolean; items: PopupSearchItem[] }> {
+async function handleSearch(
+  query: string
+): Promise<{ online: boolean; status: 'ok' | 'offline' | 'timeout' | 'error'; items: PopupSearchItem[] }> {
   const q = query.trim();
-  if (!q) return { online: authenticated, items: [] };
+  if (!q) return { online: authenticated, status: authenticated ? 'ok' : 'offline', items: [] };
   if (!authenticated || !transport.isConnected()) {
-    return { online: false, items: [] };
+    return { online: false, status: 'offline', items: [] };
   }
   const reqId = `nt-srch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
       pendingSearchReqs.delete(reqId);
-      resolve({ online: false, items: [] });
+      resolve({ online: authenticated, status: 'timeout', items: [] });
     }, 1500);
     pendingSearchReqs.set(reqId, (items) => {
       clearTimeout(timer);
-      resolve({ online: true, items });
+      resolve({ online: true, status: 'ok', items });
     });
-    transport.send({ type: 'search', v: PROTOCOL_VERSION, req_id: reqId, query: q });
+    const sent = transport.send({ type: 'search', v: PROTOCOL_VERSION, req_id: reqId, query: q });
+    if (!sent) {
+      clearTimeout(timer);
+      pendingSearchReqs.delete(reqId);
+      resolve({ online: false, status: 'offline', items: [] });
+    }
   });
 }
 
@@ -313,6 +352,7 @@ async function handleDelegateOpen(payload: {
   url: string;
   bookmarkGid?: string | null;
   targetEndpointId?: string | null;
+  userExplicitTarget?: boolean;
   forceNewTab?: boolean;
   incognito?: boolean;
   incognitoOverride?: boolean | null;
@@ -335,7 +375,7 @@ async function handleDelegateOpen(payload: {
         };
       }
     }
-    return { handled: false, switched: false };
+    return { handled: false, switched: false, error: 'offline' };
   }
   // 强制在本浏览器新开且未指定跨浏览器目标与无痕时，仅上报 opened 记录，交由新标签页自行开新页
   if (payload.forceNewTab && !payload.targetEndpointId && !payload.incognito && payload.incognitoOverride !== true) {
@@ -349,23 +389,24 @@ async function handleDelegateOpen(payload: {
   }
 
   const reqId = `nt-open-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const timeoutMs = payload.incognito ? 2500 : 800;
+  const timeoutMs = payload.incognito ? 2500 : 1800;
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
       pendingOpenReqs.delete(reqId);
-      resolve({ handled: false, switched: false });
+      resolve({ handled: false, switched: false, error: 'timeout' });
     }, timeoutMs);
     pendingOpenReqs.set(reqId, (res) => {
       clearTimeout(timer);
       resolve(res);
     });
-    transport.send({
+    const sent = transport.send({
       type: 'open_in_target',
       v: PROTOCOL_VERSION,
       req_id: reqId,
       url: payload.url,
       bookmark_gid: payload.bookmarkGid ?? null,
       target_endpoint_id: payload.targetEndpointId ?? null,
+      user_explicit_target: Boolean(payload.userExplicitTarget),
       via: 'newtab',
       force_new_tab: Boolean(payload.forceNewTab),
       incognito: Boolean(payload.incognito),
@@ -373,6 +414,11 @@ async function handleDelegateOpen(payload: {
       bypass_paused_guard: Boolean(payload.bypassPausedGuard),
       source_tab_id: typeof payload.sourceTabId === 'number' ? payload.sourceTabId : null,
     });
+    if (!sent) {
+      clearTimeout(timer);
+      pendingOpenReqs.delete(reqId);
+      resolve({ handled: false, switched: false, error: 'offline' });
+    }
   });
 }
 
@@ -427,7 +473,10 @@ async function handleProbeOpenUrls(candidates: OpenUrlCandidateWire[]): Promise<
 extApi.runtime.onMessage.addListener((msg: any, _sender: any, sendResponse: (r: any) => void) => {
   if (msg?.type === 'newtab_get_state') {
     void loadCachedState().then(() => {
-      if (!transport.isConnected() && uiState.connectionState === 'disconnected') {
+      if (
+        !transport.isConnected() &&
+        (uiState.connectionState === 'disconnected' || uiState.connectionState === 'rejected')
+      ) {
         void connectDesktop();
       }
       sendResponse(uiState);
@@ -435,7 +484,12 @@ extApi.runtime.onMessage.addListener((msg: any, _sender: any, sendResponse: (r: 
     return true;
   }
   if (msg?.type === 'newtab_reconnect') {
+    transport.disconnect();
     void connectDesktop().then(() => sendResponse(uiState));
+    return true;
+  }
+  if (msg?.type === 'newtab_unpair') {
+    void unpairLocal().then(() => connectDesktop()).then(() => sendResponse(uiState));
     return true;
   }
   if (msg?.type === 'newtab_search') {
@@ -451,6 +505,7 @@ extApi.runtime.onMessage.addListener((msg: any, _sender: any, sendResponse: (r: 
       url: String(msg.url ?? ''),
       bookmarkGid: msg.bookmark_gid ? String(msg.bookmark_gid) : null,
       targetEndpointId: msg.target_endpoint_id ? String(msg.target_endpoint_id) : null,
+      userExplicitTarget: Boolean(msg.user_explicit_target),
       forceNewTab: Boolean(msg.force_new_tab),
       incognito: Boolean(msg.incognito),
       incognitoOverride: typeof msg.incognito_override === 'boolean' ? msg.incognito_override : null,

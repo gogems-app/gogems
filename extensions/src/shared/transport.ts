@@ -26,6 +26,8 @@ export class DesktopTransport {
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   private connected = false;
   private connecting = false;
+  private connectEpoch = 0;
+  private lastInboundAt = 0;
 
   constructor(private readonly callbacks: TransportCallbacks) {}
 
@@ -35,20 +37,25 @@ export class DesktopTransport {
 
   async connect(): Promise<void> {
     if (this.connected || this.connecting) return;
+    const epoch = ++this.connectEpoch;
     this.connecting = true;
 
     try {
       if (TARGET_BROWSER === 'firefox') {
-        this.connectNative();
+        this.connectNative(epoch);
       } else {
-        await this.connectWebSocket();
+        await this.connectWebSocket(epoch);
       }
     } finally {
-      this.connecting = false;
+      if (epoch === this.connectEpoch) {
+        this.connecting = false;
+      }
     }
   }
 
   disconnect(): void {
+    this.connectEpoch++;
+    this.connecting = false;
     this.stopHeartbeat();
     this.connected = false;
     if (this.ws) {
@@ -85,14 +92,25 @@ export class DesktopTransport {
     }
   }
 
-  private connectNative(): void {
+  private connectNative(epoch: number): void {
+    if (epoch !== this.connectEpoch) return;
     try {
       const port = extApi.runtime.connectNative(NATIVE_HOST_NAME);
+      if (epoch !== this.connectEpoch) {
+        try {
+          port.disconnect();
+        } catch {
+          // ignore
+        }
+        return;
+      }
       this.nativePort = port;
       this.connected = true;
+      this.lastInboundAt = Date.now();
 
       port.onMessage.addListener((msg: ServerMessage) => {
         if (this.nativePort !== port) return;
+        this.lastInboundAt = Date.now();
         this.callbacks.onMessage(msg);
       });
       port.onDisconnect.addListener(() => {
@@ -107,21 +125,29 @@ export class DesktopTransport {
       this.startHeartbeat();
       this.callbacks.onOpen();
     } catch (e) {
+      if (epoch !== this.connectEpoch) return;
       this.connected = false;
       this.callbacks.onClose(String(e));
     }
   }
 
-  private async connectWebSocket(): Promise<void> {
+  private async connectWebSocket(epoch: number): Promise<void> {
     for (let port = WS_PORT_START; port <= WS_PORT_END; port++) {
-      const ok = await this.tryWsPort(port);
+      if (epoch !== this.connectEpoch) return;
+      const ok = await this.tryWsPort(port, epoch);
       if (ok) return;
     }
-    this.callbacks.onClose('未检测到运行中的 Gogems 桌面端（端口 47321-47330）');
+    if (epoch === this.connectEpoch) {
+      this.callbacks.onClose('未检测到运行中的 Gogems 桌面端（端口 47321-47330）');
+    }
   }
 
-  private tryWsPort(port: number): Promise<boolean> {
+  private tryWsPort(port: number, epoch: number): Promise<boolean> {
     return new Promise((resolve) => {
+      if (epoch !== this.connectEpoch) {
+        resolve(false);
+        return;
+      }
       let settled = false;
       const ws = new WebSocket(`ws://127.0.0.1:${port}`);
       const timer = setTimeout(() => {
@@ -140,8 +166,18 @@ export class DesktopTransport {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        if (epoch !== this.connectEpoch) {
+          try {
+            ws.close();
+          } catch {
+            // ignore
+          }
+          resolve(false);
+          return;
+        }
         this.ws = ws;
         this.connected = true;
+        this.lastInboundAt = Date.now();
         this.startHeartbeat();
         this.callbacks.onOpen();
         resolve(true);
@@ -149,6 +185,7 @@ export class DesktopTransport {
 
       ws.onmessage = (ev) => {
         if (this.ws !== ws) return;
+        this.lastInboundAt = Date.now();
         try {
           const parsed = JSON.parse(String(ev.data)) as ServerMessage;
           this.callbacks.onMessage(parsed);
@@ -183,6 +220,12 @@ export class DesktopTransport {
   private startHeartbeat(): void {
     this.stopHeartbeat();
     this.heartbeatTimer = setInterval(() => {
+      if (!this.connected) return;
+      if (this.lastInboundAt > 0 && Date.now() - this.lastInboundAt > 45_000) {
+        this.disconnect();
+        this.callbacks.onClose('与 Gogems 桌面端的连接已断开');
+        return;
+      }
       this.send({ type: 'ping', v: PROTOCOL_VERSION, ts: Date.now() });
     }, 20_000);
   }

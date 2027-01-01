@@ -4,13 +4,13 @@ This directory contains the complete source code for `gogems-bridge`, the standa
 
 ## Why Open-Source This Helper?
 
-Firefox and Zen extensions require the `nativeMessaging` permission to communicate with a local desktop app without opening a network port. Publishing the entire 117-line source lets any user or AMO reviewer verify in two minutes that the helper does **nothing** beyond forwarding framed JSON messages over a local user-only Unix socket:
+Firefox and Zen extensions require the `nativeMessaging` permission to communicate with a local desktop app without opening a network port. Publishing the entire minimal source lets any user or AMO reviewer verify in two minutes that the helper does **nothing** beyond forwarding framed JSON messages over a local user-only Unix socket:
 
 ```text
 Firefox / Zen Extension
    │  stdin / stdout (4-byte little-endian length-prefixed JSON, max 1 MiB downlink)
    ▼
-gogems-bridge (117 lines · Rust std only · 0 external crates · 0 network sockets)
+gogems-bridge (minimal · Rust std only · 0 external crates · 0 network sockets)
    │  newline-delimited JSON
    ▼
 ~/Library/Application Support/Gogems/gogems.sock (0600 permissions)
