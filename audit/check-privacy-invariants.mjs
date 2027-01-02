@@ -198,8 +198,10 @@ function checkNativeBridge() {
     'bridge/src/main.rs expected to connect exclusively via local UnixStream'
   );
 
-  const lineCount = mainRs.split(/\r?\n/).length;
-  console.log(`✅ Verified bridge/src/main.rs (${lineCount} lines): 0 external crates, 0 network sockets, UnixStream-only relay.`);
+  const lines = mainRs.replace(/\r?\n$/, '').split(/\r?\n/);
+  const lineCount = lines.length;
+  const nonEmptyCount = lines.filter((l) => l.trim().length > 0).length;
+  console.log(`✅ Verified bridge/src/main.rs (${lineCount} lines, ${nonEmptyCount} non-empty): 0 external crates, 0 network sockets, UnixStream-only relay.`);
 }
 
 checkExtensionSource();

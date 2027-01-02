@@ -62,9 +62,9 @@ node audit/verify-extension.mjs --compare extensions/release/gogems-main-firefox
 
 ---
 
-## 二、核验极简零依赖 Firefox / Zen 本地桥接程序
+## 二、核验 169 行零依赖 Firefox / Zen 本地桥接程序
 
-完整阅读 [`bridge/src/main.rs`](../bridge/src/main.rs) 与 [`bridge/Cargo.toml`](../bridge/Cargo.toml) 只需 2 分钟：
+完整阅读仅 **169 行**（**非空 156 行**）的 [`bridge/src/main.rs`](../bridge/src/main.rs) 与 [`bridge/Cargo.toml`](../bridge/Cargo.toml) 只需 2 分钟：
 - **零第三方依赖**（`[dependencies]` 为空）；
 - 仅使用 Rust 标准库（`std::io`、`std::os::unix::net::UnixStream`）；
 - 无任何 TCP/UDP/HTTP/DNS 网络调用，无磁盘写入，只负责 `stdin/stdout` 4 字节小端长度帧与 `~/Library/Application Support/Gogems/gogems.sock` 的双向纯透传。
@@ -118,7 +118,7 @@ otool -L /Applications/Gogems.app/Contents/MacOS/Gogems
 1. 在 Gogems 设置中关闭「自动检查更新」「网页摘要与图标抓取」「失效链接巡检」（且不配置云端大模型 API Key）；
 2. 打开 Little Snitch、Objective-See LuLu 或运行 `nettop -p $(pgrep -x Gogems)` 实时抓包监控；
 3. 正常在多浏览器增删改书签、用 `⌥⌘G` 跑本机离线语义检索、切换标签页与目录分流——**出站网络流量为 0 字节**；
-4. Pro 买断用户激活满 14 天完成一次性复核后，拔网线/断 Wi-Fi 重启 `Gogems.app`，Pro 仍终生离线有效。
+4. Pro 买断用户在首次激活领取本机离线凭证后，拔网线/断 Wi-Fi 重启 `Gogems.app`，Pro 仍可完全离线正常使用（日常仅在联网时偶尔静默同步授权状态，用于处理退款或换机解绑，不上传任何书签与使用数据）。
 
 ### 3.5 验证默认日志不记录网址与书签标题
 

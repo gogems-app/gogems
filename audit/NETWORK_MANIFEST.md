@@ -12,7 +12,7 @@ This document discloses **every** outbound network request that Gogems for macOS
 |---|---|---|
 | Chromium Extensions (Main & New Tab) | `ws://127.0.0.1:47321–47330` | **Zero** background requests. UI `<img src="{bookmarkOrigin}/favicon.ico">` only loads favicons inside the popup/newtab when open; fallback search opens a standard search engine tab only when the user explicitly submits a web search. |
 | Firefox / Zen Extensions (Main & New Tab) | Native Messaging host `com.gogems.bridge` | **Zero** network sockets or HTTP calls. |
-| `gogems-bridge` (`bridge/src/main.rs`) | Local Unix socket `~/Library/Application Support/Gogems/gogems.sock` (`0600`) | **Zero** network capability (pure `std::io` + `UnixStream`). |
+| `gogems-bridge` (`bridge/src/main.rs`, 169 lines / 156 non-empty) | Local Unix sockets `~/Library/Application Support/Gogems/gogems-{main,newtab}.sock` (`0600`) | **Zero** network capability (pure `std::io` + `UnixStream`). |
 
 ---
 
@@ -26,7 +26,7 @@ Aside from the **5 explicit, user-controllable categories** listed below, `Gogem
 | 2 | **Dead-Link Checks** | Directly to your bookmarked public URLs (plus Wayback Machine only if you click "View Archive") | Adjustable frequency / toggleable in Settings | Read-only reachability check on public URLs. Clicking "View Archive" simply opens the public Wayback Machine page in your browser. |
 | 3 | **Optional AI Categorization** | Disabled by default; local Ollama (`127.0.0.1`) is 100% offline, or your own configured LLM API endpoint | Opt-in only; requires explicit confirmation | Before sending anything to a cloud LLM you configure, Gogems previews a real sample request payload. Sends only selected titles, URLs, short summaries, and folder names (`javascript:` / `data:` URLs redacted; **personal notes are never sent**). |
 | 4 | **App Update Checks** | `https://license.gogems.app/v1/updates/macos.json` and signed update archive on `https://dl.gogems.app/` | Toggleable in Settings (auto-check can be turned off) | Fetches a static Ed25519-signed release manifest. Downloads occur only after Ed25519 signature verification and user confirmation, followed by SHA-256 and macOS `Security.framework` Team ID + code-signature verification. |
-| 5 | **Pro License Activation, Day-14 Verification & Deactivation** | `https://license.gogems.app` (`/v1/license/activate`, `/v1/license/verify`, `/v1/license/deactivate`) | Only for users who enter a Pro license key | Transmits license key, device display name, and one-way anonymous hardware hash `SHA-256(IOPlatformUUID + Salt)`. After a single silent check past day 14 (refund window), the receipt upgrades to `permanently_verified = true` and runs **100% offline forever** with zero further network calls. |
+| 5 | **Pro License Activation, Status Sync & Deactivation** | `https://license.gogems.app` (`/v1/license/activate`, `/v1/license/verify`, `/v1/license/deactivate`) | Only for users who enter a Pro license key | Transmits only license credentials, device display name, and an anonymous hardware identifier (never bookmarks or usage data). Initial activation fetches a local offline license credential; afterward, Gogems only performs occasional silent license-status checks when online (to handle refunds or remote unbinding) and continues working normally completely offline. Web remote unbinding has basic anti-abuse rate limits; in-app deactivation is unlimited. |
 
 ---
 

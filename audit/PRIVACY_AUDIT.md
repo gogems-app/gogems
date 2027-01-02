@@ -62,9 +62,9 @@ Inspect [`extensions/src/background/index.ts`](../extensions/src/background/inde
 
 ---
 
-## 2. Verify the Minimal Firefox / Zen Native Messaging Bridge
+## 2. Verify the 169-Line Firefox / Zen Native Messaging Bridge
 
-Read the entire file [`bridge/src/main.rs`](../bridge/src/main.rs) and [`bridge/Cargo.toml`](../bridge/Cargo.toml):
+Read the entire **169-line** (**156 non-empty lines**) file [`bridge/src/main.rs`](../bridge/src/main.rs) and [`bridge/Cargo.toml`](../bridge/Cargo.toml):
 - **Zero external dependencies** (`[dependencies]` is empty).
 - Uses only Rust `std` (`std::io`, `std::os::unix::net::UnixStream`).
 - Contains zero TCP/UDP sockets, zero HTTP/DNS code, and zero file writes—only length-prefixed `stdin/stdout` ↔ `~/Library/Application Support/Gogems/gogems.sock` forwarding.
@@ -118,7 +118,7 @@ To test **100% offline operation**:
 1. Disable **Automatic Updates**, **Webpage Metadata/Favicon Fetch**, and **Dead-Link Checks** in Gogems Settings (and do not configure a cloud LLM API key).
 2. Monitor outbound traffic with Little Snitch, Objective-See LuLu, or `nettop -p $(pgrep -x Gogems)`.
 3. Sync bookmarks across browsers, run `⌥⌘G` semantic search, organize folders, and switch tabs—**0 outbound bytes** are transmitted.
-4. For Pro license holders: after the single silent check on day 14 upgrades the receipt to permanent offline mode, you can disconnect Wi-Fi completely and restart `Gogems.app`—Pro remains active indefinitely.
+4. For Pro license holders: after initial activation fetches your local offline license credential, you can disconnect Wi-Fi completely and restart `Gogems.app`—Pro continues working normally completely offline (occasional silent status checks only happen when online to handle refunds or remote unbinding, never uploading bookmarks or usage data).
 
 ### 3.5 Verify Default Logs Contain No URLs or Bookmark Titles
 

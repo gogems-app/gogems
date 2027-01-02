@@ -43,7 +43,7 @@ Gogems follows a **closed-source native desktop core + open-audit browser bounda
 | Component | Source Status | What You Can Verify Here |
 |---|---|---|
 | **Browser Extensions** (`extensions/`) | **Open Source (Apache-2.0)** | Every line running inside Chrome, Edge, Firefox, Brave, Opera, Zen, etc.—reproducibly buildable to verify against official store packages. |
-| **Firefox / Zen Native Bridge** (`bridge/`) | **Open Source (Apache-2.0)** | Minimal, zero-dependency Rust source bridging Firefox/Zen `stdin/stdout` to the local `0600` Unix domain socket. |
+| **Firefox / Zen Native Bridge** (`bridge/`) | **Open Source (Apache-2.0)** | 169-line (156 non-empty), zero-dependency Rust source bridging Firefox/Zen `stdin/stdout` to local `0600` Unix domain sockets. |
 | **Local IPC Protocol & Network Manifest** (`audit/`) | **Public Specification** | Complete WebSocket / Native Messaging message schema, all 5 outbound network request types, and step-by-step macOS runtime verification commands. |
 | **macOS Desktop App** (`Gogems.app`) | **Proprietary (Signed & Notarized)** | Native Rust + SwiftUI engine; verifiable via Apple Developer ID notarization, `lsof`, Little Snitch / `nettop`, and published `SHA256SUMS.txt`. |
 
@@ -57,7 +57,7 @@ Gogems follows a **closed-source native desktop core + open-audit browser bounda
 - **Instant Global Launcher (`⌥⌘G`)**: Sub-50ms local FTS5 keyword search + built-in offline semantic search (`bge-small-zh` int8 ONNX) with macOS 15+ native offline cross-language translation.
 - **Smart Browser Routing & Incognito Control**: Route by folder, individual bookmark, or Top Site; open one-off (`⇧↩`) or default incognito/private windows; switch to already-open tabs with zero reload.
 - **Uncompromising Data Safety**: Untouched pre-merge HTML backups per browser, batch-deletion guard, 30-day trash, daily automatic snapshots, and standard HTML export anytime (zero lock-in).
-- **Fair Pricing, Anti-Subscription**: **Free forever** for 2 active browsers (with full data-safety baseline). **14-day no-card Pro trial**, then a single **one-time buyout** (1 key for 3 Macs, permanent offline verification after a single day-14 check).
+- **Fair Pricing, Anti-Subscription**: **Free forever** for 2 active browsers (with full data-safety baseline). **14-day no-card Pro trial**, then **Early-bird \$19 one-time** (limited to first 300 seats, then \$29 · 3 Macs). Initial activation fetches your local offline credential; afterward Gogems only performs occasional silent license-status checks when online (never uploading bookmarks or usage data) and continues working normally completely offline.
 
 ---
 
@@ -133,14 +133,14 @@ Compare your locally built `extensions/release/*.zip` against the official `EXTE
 node audit/verify-extension.mjs --verify path/to/EXTENSION_FILES_SHA256.txt
 ```
 
-### 3. Build the Minimal Firefox / Zen Native Messaging Bridge
+### 3. Build the 169-Line Firefox / Zen Native Messaging Bridge
 
 ```bash
 cd bridge
 cargo build --release
 ```
 
-Zero external crates—inspect the entire file in 2 minutes: [`bridge/src/main.rs`](./bridge/src/main.rs).
+Zero external crates—inspect all 169 lines (156 non-empty lines) in 2 minutes: [`bridge/src/main.rs`](./bridge/src/main.rs).
 
 ---
 

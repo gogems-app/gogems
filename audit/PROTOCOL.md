@@ -13,7 +13,7 @@ This specification documents the complete local communication protocol between G
 - **Keepalive**: 20-second `ping` / `pong` heartbeat to keep Manifest V3 service workers responsive.
 
 ### Gecko Family (Firefox, Zen Browser)
-- **Endpoint**: Native Messaging host `com.gogems.bridge` ([`bridge/src/main.rs`](../bridge/src/main.rs)) bridging 4-byte little-endian length-prefixed JSON frames on `stdin`/`stdout` to newline-delimited JSON on `~/Library/Application Support/Gogems/gogems.sock` (`0600`).
+- **Endpoint**: Native Messaging host `com.gogems.bridge` ([`bridge/src/main.rs`](../bridge/src/main.rs), 169 lines / 156 non-empty) bridging 4-byte little-endian length-prefixed JSON frames on `stdin`/`stdout` to newline-delimited JSON on `~/Library/Application Support/Gogems/gogems-{main,newtab}.sock` (`0600`).
 - **Allowlist**: The Native Messaging host manifest permits only `gogems-main@gogems.app` and `gogems-newtab@gogems.app`.
 - **Frame Cap**: Downlink frames to the extension are capped at `1 MiB` (`MAX_NM_MSG_BYTES`).
 
