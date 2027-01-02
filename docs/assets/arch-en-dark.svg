@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 436" width="960" height="436" role="img" aria-label="Gogems Local-First Architecture and Open-Audit Trust Boundary">
+  <defs>
+    <linearGradient id="gemBgD" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0%" stop-color="#7A78F5"/>
+      <stop offset="55%" stop-color="#5856D6"/>
+      <stop offset="100%" stop-color="#3B38B2"/>
+    </linearGradient>
+    <marker id="arrowGreenRD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowGreenLD" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M9 1.5 L1.5 5 L9 8.5" fill="none" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowBlueRD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="1" y="1" width="958" height="434" rx="18" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
+
+  <!-- Top Header -->
+  <text x="26" y="38" class="sans" font-size="15" font-weight="700" fill="#F0F6FC">Local-First Architecture &amp; Open-Audit Trust Boundary</text>
+
+  <!-- Top Legend Pills -->
+  <g>
+    <rect x="492" y="21" width="208" height="24" rx="12" fill="#0C241C" stroke="#1E5A43" stroke-width="1"/>
+    <circle cx="507" cy="33" r="4" fill="#34D399"/>
+    <text x="517" y="37" class="sans" font-size="11.5" font-weight="600" fill="#6EE7B7">Open-Source (Apache-2.0)</text>
+
+    <rect x="710" y="21" width="224" height="24" rx="12" fill="#1A1B3A" stroke="#3E4086" stroke-width="1"/>
+    <circle cx="725" cy="33" r="4" fill="#818CF8"/>
+    <text x="735" y="37" class="sans" font-size="11.5" font-weight="600" fill="#C7D2FE">macOS Core (Apple Notarized)</text>
+  </g>
+
+  <!-- Left Zone 1: Open-Source Audited Layer -->
+  <rect x="24" y="60" width="390" height="212" rx="14" fill="#0A1E17" stroke="#10B981" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="38" y="81" class="sans" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#34D399">OPEN-SOURCE IN THIS REPO · APACHE-2.0</text>
+
+  <!-- Card A: Chromium Extensions -->
+  <rect x="38" y="92" width="362" height="74" rx="10" fill="#161B22" stroke="#1E5A43" stroke-width="1.2"/>
+  <text x="52" y="115" class="sans" font-size="13" font-weight="700" fill="#F0F6FC">Chromium Extensions</text>
+  <text x="196" y="115" class="mono" font-size="11" fill="#34D399">extensions/</text>
+  <rect x="316" y="101" width="72" height="20" rx="10" fill="#0C241C" stroke="#1E5A43" stroke-width="1"/>
+  <text x="352" y="114.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#6EE7B7">0 fetch()</text>
+  <text x="52" y="136" class="sans" font-size="10.2" fill="#C9D1D9">Chrome · Edge · Brave · Opera · Tabbit · Quark · Ego Lite</text>
+  <text x="52" y="153" class="sans" font-size="10.5" fill="#8B949E">MV3 · Zero host_permissions · Reproducibly buildable</text>
+
+  <!-- Card B: Firefox & Zen Extensions -->
+  <rect x="38" y="180" width="160" height="78" rx="10" fill="#161B22" stroke="#1E5A43" stroke-width="1.2"/>
+  <text x="50" y="203" class="sans" font-size="12.5" font-weight="700" fill="#F0F6FC">Firefox &amp; Zen</text>
+  <text x="50" y="222" class="mono" font-size="10.5" fill="#34D399">extensions/</text>
+  <text x="50" y="241" class="sans" font-size="10.5" fill="#8B949E">Native Messaging MV3</text>
+
+  <!-- Mini Arrow B -> C -->
+  <line x1="200" y1="219" x2="235" y2="219" stroke="#34D399" stroke-width="1.5" marker-start="url(#arrowGreenLD)" marker-end="url(#arrowGreenRD)"/>
+  <text x="218" y="210" text-anchor="middle" class="mono" font-size="9.5" fill="#6EE7B7">stdio</text>
+
+  <!-- Card C: gogems-bridge -->
+  <rect x="238" y="180" width="162" height="78" rx="10" fill="#161B22" stroke="#1E5A43" stroke-width="1.2"/>
+  <text x="250" y="203" class="sans" font-size="12.5" font-weight="700" fill="#F0F6FC">gogems-bridge</text>
+  <text x="250" y="222" class="mono" font-size="10.5" fill="#34D399">bridge/src/main.rs</text>
+  <text x="250" y="241" class="sans" font-size="10.5" fill="#8B949E">169 lines · 0-dep Rust</text>
+
+  <!-- Left Zone 2: Safari Read-Only -->
+  <rect x="24" y="286" width="390" height="74" rx="12" fill="#161B22" stroke="#30363D" stroke-width="1.2"/>
+  <text x="40" y="310" class="sans" font-size="13" font-weight="700" fill="#F0F6FC">Safari (Local Read-Only)</text>
+  <rect x="320" y="295" width="80" height="22" rx="11" fill="#12263F" stroke="#1F4B7A" stroke-width="1"/>
+  <text x="360" y="310" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#79C0FF">Read-Only</text>
+  <text x="40" y="330" class="mono" font-size="10.5" fill="#C9D1D9">~/Library/Safari/Bookmarks.plist</text>
+  <text x="40" y="347" class="sans" font-size="10.5" fill="#8B949E">Never writes back · Zero conflict with iCloud Safari</text>
+
+  <!-- Center Transport Channels -->
+  <!-- Channel 1: Loopback WebSocket -->
+  <line x1="416" y1="129" x2="564" y2="129" stroke="#34D399" stroke-width="1.8" marker-start="url(#arrowGreenLD)" marker-end="url(#arrowGreenRD)"/>
+  <rect x="427" y="116" width="126" height="26" rx="13" fill="#0D1117" stroke="#34D399" stroke-width="1.2"/>
+  <text x="490" y="133" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#6EE7B7">ws://127.0.0.1</text>
+  <text x="490" y="157" text-anchor="middle" class="sans" font-size="10.5" fill="#8B949E">Loopback only · 2-way</text>
+
+  <!-- Channel 2: 0600 Unix Socket -->
+  <line x1="416" y1="219" x2="564" y2="219" stroke="#34D399" stroke-width="1.8" marker-start="url(#arrowGreenLD)" marker-end="url(#arrowGreenRD)"/>
+  <rect x="425" y="206" width="130" height="26" rx="13" fill="#0D1117" stroke="#34D399" stroke-width="1.2"/>
+  <text x="490" y="223" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#6EE7B7">0600 Unix Socket</text>
+  <text x="490" y="247" text-anchor="middle" class="sans" font-size="10.5" fill="#8B949E">gogems.sock · User only</text>
+
+  <!-- Channel 3: Safari Read-Only File -->
+  <line x1="416" y1="323" x2="564" y2="323" stroke="#60A5FA" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrowBlueRD)"/>
+  <rect x="431" y="310" width="118" height="26" rx="13" fill="#0D1117" stroke="#60A5FA" stroke-width="1.2"/>
+  <text x="490" y="327" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#93C5FD">Local File Read</text>
+  <text x="490" y="351" text-anchor="middle" class="sans" font-size="10.5" fill="#8B949E">Optional FDA · 1-way</text>
+
+  <!-- Right Zone: macOS Desktop App -->
+  <rect x="568" y="60" width="368" height="300" rx="14" fill="#15172E" stroke="#6E6CE8" stroke-width="1.5"/>
+
+  <!-- Gem App Mark -->
+  <g transform="translate(584 74)">
+    <rect width="34" height="34" rx="8.5" fill="url(#gemBgD)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-linejoin="round" transform="scale(0.708)">
+      <path d="M15 12h18l8 9.5L24 38 7 21.5Z" stroke-width="2.6"/>
+      <path d="M7 21.5h34M15 12l5 9.5 4-9.5 4 9.5 5-9.5M20 21.5 24 38l4-16.5" stroke-width="1.5"/>
+    </g>
+  </g>
+  <text x="628" y="90" class="sans" font-size="14.5" font-weight="700" fill="#F0F6FC">Gogems.app</text>
+  <text x="628" y="106" class="sans" font-size="10.5" fill="#A5B4FC">Native Rust + SwiftUI · macOS 15.0+</text>
+  <rect x="814" y="77" width="108" height="22" rx="11" fill="#1E2046" stroke="#434693" stroke-width="1"/>
+  <text x="868" y="91.5" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#C7D2FE">Apple Notarized</text>
+
+  <!-- Right Inner Card 1 -->
+  <rect x="584" y="124" width="336" height="68" rx="10" fill="#161B22" stroke="#313462" stroke-width="1.2"/>
+  <text x="598" y="148" class="sans" font-size="12.5" font-weight="700" fill="#F0F6FC">Unified Local Library (SQLite)</text>
+  <text x="598" y="167" class="sans" font-size="10.5" fill="#C9D1D9">FTS5 sub-50ms search · 30-day trash</text>
+  <text x="598" y="182" class="sans" font-size="10.5" fill="#8B949E">Untouched pre-merge backups · Standard HTML export</text>
+
+  <!-- Right Inner Card 2 -->
+  <rect x="584" y="202" width="336" height="68" rx="10" fill="#161B22" stroke="#313462" stroke-width="1.2"/>
+  <text x="598" y="226" class="sans" font-size="12.5" font-weight="700" fill="#F0F6FC">Offline Semantic AI &amp; Smart Routing</text>
+  <text x="598" y="245" class="sans" font-size="10.5" fill="#C9D1D9">Built-in ONNX (bge-small-zh) · ⌥⌘G launcher</text>
+  <text x="598" y="260" class="sans" font-size="10" fill="#8B949E">Per-folder routing · Native incognito · Open-tab switch</text>
+
+  <!-- Right Inner Card 3 -->
+  <rect x="584" y="280" width="336" height="66" rx="10" fill="#161B22" stroke="#313462" stroke-width="1.2"/>
+  <text x="598" y="303" class="sans" font-size="12.5" font-weight="700" fill="#F0F6FC">Mass-Delete Guard &amp; Zero-Diff Sync</text>
+  <text x="598" y="322" class="sans" font-size="10.5" fill="#C9D1D9">Intercepts accidental wipes · Daily snapshots</text>
+  <text x="598" y="337" class="sans" font-size="10.5" fill="#8B949E">Runtime verifiable via lsof, Little Snitch &amp; nettop</text>
+
+  <!-- Bottom Trust Guarantee Strip -->
+  <rect x="24" y="376" width="912" height="42" rx="11" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+
+  <g class="sans" font-size="12" font-weight="600">
+    <circle cx="72" cy="397" r="8" fill="#3B181C"/>
+    <text x="72" y="401" text-anchor="middle" font-size="10" font-weight="700" fill="#F87171">✕</text>
+    <text x="88" y="401" fill="#C9D1D9">Zero Cloud Relay</text>
+
+    <line x1="242" y1="386" x2="242" y2="408" stroke="#30363D" stroke-width="1"/>
+
+    <circle cx="288" cy="397" r="8" fill="#3B181C"/>
+    <text x="288" y="401" text-anchor="middle" font-size="10" font-weight="700" fill="#F87171">✕</text>
+    <text x="304" y="401" fill="#C9D1D9">Zero User Accounts</text>
+
+    <line x1="472" y1="386" x2="472" y2="408" stroke="#30363D" stroke-width="1"/>
+
+    <circle cx="516" cy="397" r="8" fill="#3B181C"/>
+    <text x="516" y="401" text-anchor="middle" font-size="10" font-weight="700" fill="#F87171">✕</text>
+    <text x="532" y="401" fill="#C9D1D9">Zero Telemetry SDKs</text>
+
+    <line x1="704" y1="386" x2="704" y2="408" stroke="#30363D" stroke-width="1"/>
+
+    <circle cx="736" cy="397" r="8" fill="#0F2D1E"/>
+    <text x="736" y="401" text-anchor="middle" font-size="10.5" font-weight="700" fill="#34D399">✓</text>
+    <text x="752" y="401" fill="#F0F6FC">Verifiable in 60 Seconds</text>
+  </g>
+</svg>

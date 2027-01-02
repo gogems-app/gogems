@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 436" width="960" height="436" role="img" aria-label="Gogems 本机优先架构与开源审计边界">
+  <defs>
+    <linearGradient id="gemBgZD" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0%" stop-color="#7A78F5"/>
+      <stop offset="55%" stop-color="#5856D6"/>
+      <stop offset="100%" stop-color="#3B38B2"/>
+    </linearGradient>
+    <marker id="arrowGreenRZD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowGreenLZD" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M9 1.5 L1.5 5 L9 8.5" fill="none" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowBlueRZD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="1" y="1" width="958" height="434" rx="18" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
+
+  <!-- Top Header -->
+  <text x="26" y="38" class="sans" font-size="15" font-weight="700" fill="#F0F6FC">本机优先架构与开源审计边界</text>
+
+  <!-- Top Legend Pills -->
+  <g>
+    <rect x="524" y="21" width="194" height="24" rx="12" fill="#0C241C" stroke="#1E5A43" stroke-width="1"/>
+    <circle cx="539" cy="33" r="4" fill="#34D399"/>
+    <text x="549" y="37" class="sans" font-size="11.5" font-weight="600" fill="#6EE7B7">开源可审计 (Apache-2.0)</text>
+
+    <rect x="728" y="21" width="206" height="24" rx="12" fill="#1A1B3A" stroke="#3E4086" stroke-width="1"/>
+    <circle cx="743" cy="33" r="4" fill="#818CF8"/>
+    <text x="753" y="37" class="sans" font-size="11.5" font-weight="600" fill="#C7D2FE">macOS 核心 (Apple 公证)</text>
+  </g>
+
+  <!-- Left Zone 1: Open-Source Audited Layer -->
+  <rect x="24" y="60" width="390" height="212" rx="14" fill="#0A1E17" stroke="#10B981" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="38" y="81" class="sans" font-size="11" font-weight="700" letter-spacing="0.4" fill="#34D399">本仓库开源可逐行审计 · APACHE-2.0</text>
+
+  <!-- Card A: Chromium Extensions -->
+  <rect x="38" y="92" width="362" height="74" rx="10" fill="#161B22" stroke="#1E5A43" stroke-width="1.2"/>
+  <text x="52" y="115" class="sans" font-size="13" font-weight="700" fill="#F0F6FC">Chromium 浏览器扩展</text>
+  <text x="196" y="115" class="mono" font-size="11" fill="#34D399">extensions/</text>
+  <rect x="316" y="101" width="72" height="20" rx="10" fill="#0C241C" stroke="#1E5A43" stroke-width="1"/>
+  <text x="352" y="114.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#6EE7B7">0 fetch()</text>
+  <text x="52" y="136" class="sans" font-size="10.2" fill="#C9D1D9">Chrome · Edge · Brave · Opera · Tabbit · 夸克 · Ego Lite</text>
+  <text x="52" y="153" class="sans" font-size="10.5" fill="#8B949E">MV3 · 零 host_permissions · 支持本地复现编译比对</text>
+
+  <!-- Card B: Firefox & Zen Extensions -->
+  <rect x="38" y="180" width="160" height="78" rx="10" fill="#161B22" stroke="#1E5A43" stroke-width="1.2"/>
+  <text x="50" y="203" class="sans" font-size="12.5" font-weight="700" fill="#F0F6FC">Firefox &amp; Zen 扩展</text>
+  <text x="50" y="222" class="mono" font-size="10.5" fill="#34D399">extensions/</text>
+  <text x="50" y="241" class="sans" font-size="10.5" fill="#8B949E">Native Messaging 通道</text>
+
+  <!-- Mini Arrow B -> C -->
+  <line x1="200" y1="219" x2="235" y2="219" stroke="#34D399" stroke-width="1.5" marker-start="url(#arrowGreenLZD)" marker-end="url(#arrowGreenRZD)"/>
+  <text x="218" y="210" text-anchor="middle" class="mono" font-size="9.5" fill="#6EE7B7">stdio</text>
+
+  <!-- Card C: gogems-bridge -->
+  <rect x="238" y="180" width="162" height="78" rx="10" fill="#161B22" stroke="#1E5A43" stroke-width="1.2"/>
+  <text x="250" y="203" class="sans" font-size="12.5" font-weight="700" fill="#F0F6FC">gogems-bridge</text>
+  <text x="250" y="222" class="mono" font-size="10.5" fill="#34D399">bridge/src/main.rs</text>
+  <text x="250" y="241" class="sans" font-size="10.5" fill="#8B949E">169 行 · 0 第三方依赖</text>
+
+  <!-- Left Zone 2: Safari Read-Only -->
+  <rect x="24" y="286" width="390" height="74" rx="12" fill="#161B22" stroke="#30363D" stroke-width="1.2"/>
+  <text x="40" y="310" class="sans" font-size="13" font-weight="700" fill="#F0F6FC">Safari（本机只读接入）</text>
+  <rect x="322" y="295" width="78" height="22" rx="11" fill="#12263F" stroke="#1F4B7A" stroke-width="1"/>
+  <text x="361" y="310" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#79C0FF">绝不写回</text>
+  <text x="40" y="330" class="mono" font-size="10.5" fill="#C9D1D9">~/Library/Safari/Bookmarks.plist</text>
+  <text x="40" y="347" class="sans" font-size="10.5" fill="#8B949E">只读解析本地书签文件 · 与 iCloud 同步零冲突</text>
+
+  <!-- Center Transport Channels -->
+  <!-- Channel 1: Loopback WebSocket -->
+  <line x1="416" y1="129" x2="564" y2="129" stroke="#34D399" stroke-width="1.8" marker-start="url(#arrowGreenLZD)" marker-end="url(#arrowGreenRZD)"/>
+  <rect x="427" y="116" width="126" height="26" rx="13" fill="#0D1117" stroke="#34D399" stroke-width="1.2"/>
+  <text x="490" y="133" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#6EE7B7">ws://127.0.0.1</text>
+  <text x="490" y="157" text-anchor="middle" class="sans" font-size="10.5" fill="#8B949E">仅本机回环 · 实时双向</text>
+
+  <!-- Channel 2: 0600 Unix Socket -->
+  <line x1="416" y1="219" x2="564" y2="219" stroke="#34D399" stroke-width="1.8" marker-start="url(#arrowGreenLZD)" marker-end="url(#arrowGreenRZD)"/>
+  <rect x="425" y="206" width="130" height="26" rx="13" fill="#0D1117" stroke="#34D399" stroke-width="1.2"/>
+  <text x="490" y="223" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#6EE7B7">0600 Unix 套接字</text>
+  <text x="490" y="247" text-anchor="middle" class="sans" font-size="10.5" fill="#8B949E">gogems.sock · 仅本用户</text>
+
+  <!-- Channel 3: Safari Read-Only File -->
+  <line x1="416" y1="323" x2="564" y2="323" stroke="#60A5FA" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrowBlueRZD)"/>
+  <rect x="431" y="310" width="118" height="26" rx="13" fill="#0D1117" stroke="#60A5FA" stroke-width="1.2"/>
+  <text x="490" y="327" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#93C5FD">本机只读文件</text>
+  <text x="490" y="351" text-anchor="middle" class="sans" font-size="10.5" fill="#8B949E">可选磁盘权限 · 单向</text>
+
+  <!-- Right Zone: macOS Desktop App -->
+  <rect x="568" y="60" width="368" height="300" rx="14" fill="#15172E" stroke="#6E6CE8" stroke-width="1.5"/>
+
+  <!-- Gem App Mark -->
+  <g transform="translate(584 74)">
+    <rect width="34" height="34" rx="8.5" fill="url(#gemBgZD)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-linejoin="round" transform="scale(0.708)">
+      <path d="M15 12h18l8 9.5L24 38 7 21.5Z" stroke-width="2.6"/>
+      <path d="M7 21.5h34M15 12l5 9.5 4-9.5 4 9.5 5-9.5M20 21.5 24 38l4-16.5" stroke-width="1.5"/>
+    </g>
+  </g>
+  <text x="628" y="90" class="sans" font-size="14.5" font-weight="700" fill="#F0F6FC">Gogems.app</text>
+  <text x="628" y="106" class="sans" font-size="10.5" fill="#A5B4FC">原生 Rust + SwiftUI · macOS 15.0+</text>
+  <rect x="816" y="77" width="106" height="22" rx="11" fill="#1E2046" stroke="#434693" stroke-width="1"/>
+  <text x="869" y="91.5" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#C7D2FE">Apple 签名公证</text>
+
+  <!-- Right Inner Card 1 -->
+  <rect x="584" y="124" width="336" height="68" rx="10" fill="#161B22" stroke="#313462" stroke-width="1.2"/>
+  <text x="598" y="148" class="sans" font-size="12.5" font-weight="700" fill="#F0F6FC">统一本机资料库（SQLite）</text>
+  <text x="598" y="167" class="sans" font-size="10.5" fill="#C9D1D9">FTS5 毫秒级检索 · 30 天回收站</text>
+  <text x="598" y="182" class="sans" font-size="10.5" fill="#8B949E">合并前原样 HTML 原始备份 · 随时一键导出带走</text>
+
+  <!-- Right Inner Card 2 -->
+  <rect x="584" y="202" width="336" height="68" rx="10" fill="#161B22" stroke="#313462" stroke-width="1.2"/>
+  <text x="598" y="226" class="sans" font-size="12.5" font-weight="700" fill="#F0F6FC">本机离线语义检索与场景分流</text>
+  <text x="598" y="245" class="sans" font-size="10.5" fill="#C9D1D9">内置离线 ONNX 向量模型 · ⌥⌘G 全局浮窗</text>
+  <text x="598" y="260" class="sans" font-size="10.5" fill="#8B949E">按文件夹指定浏览器 · 原生无痕打开 · 已开标签直达</text>
+
+  <!-- Right Inner Card 3 -->
+  <rect x="584" y="280" width="336" height="66" rx="10" fill="#161B22" stroke="#313462" stroke-width="1.2"/>
+  <text x="598" y="303" class="sans" font-size="12.5" font-weight="700" fill="#F0F6FC">批量误删拦截与一致性对账</text>
+  <text x="598" y="322" class="sans" font-size="10.5" fill="#C9D1D9">阻断异常批量清空 · 每日自动快照</text>
+  <text x="598" y="337" class="sans" font-size="10.5" fill="#8B949E">支持 lsof / Little Snitch / nettop 独立复核运行行为</text>
+
+  <!-- Bottom Trust Guarantee Strip -->
+  <rect x="24" y="376" width="912" height="42" rx="11" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+
+  <g class="sans" font-size="12" font-weight="600">
+    <circle cx="96" cy="397" r="8" fill="#3B181C"/>
+    <text x="96" y="401" text-anchor="middle" font-size="10" font-weight="700" fill="#F87171">✕</text>
+    <text x="112" y="401" fill="#C9D1D9">零云端中转</text>
+
+    <line x1="252" y1="386" x2="252" y2="408" stroke="#30363D" stroke-width="1"/>
+
+    <circle cx="324" cy="397" r="8" fill="#3B181C"/>
+    <text x="324" y="401" text-anchor="middle" font-size="10" font-weight="700" fill="#F87171">✕</text>
+    <text x="340" y="401" fill="#C9D1D9">零账号注册</text>
+
+    <line x1="480" y1="386" x2="480" y2="408" stroke="#30363D" stroke-width="1"/>
+
+    <circle cx="552" cy="397" r="8" fill="#3B181C"/>
+    <text x="552" y="401" text-anchor="middle" font-size="10" font-weight="700" fill="#F87171">✕</text>
+    <text x="568" y="401" fill="#C9D1D9">零遥测上传</text>
+
+    <line x1="708" y1="386" x2="708" y2="408" stroke="#30363D" stroke-width="1"/>
+
+    <circle cx="764" cy="397" r="8" fill="#0F2D1E"/>
+    <text x="764" y="401" text-anchor="middle" font-size="10.5" font-weight="700" fill="#34D399">✓</text>
+    <text x="780" y="401" fill="#F0F6FC">60 秒零信任自检</text>
+  </g>
+</svg>
